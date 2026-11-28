@@ -8,6 +8,20 @@ use serde_json::{Value, json};
 /// Physical coordinates indexed by cell, quadrature point and spatial axis.
 type QuadraturePoints = Vec<Vec<Vec<f64>>>;
 
+struct HeatTerm<'a> {
+    input: &'static str,
+    bilinear: Option<&'a Term<f64>>,
+    coefficient: &'a Data<f64>,
+}
+
+impl HeatTerm<'_> {
+    fn evaluate(&self, point: &[f64]) -> Result<f64, Diagnostic> {
+        let value = self.coefficient.evaluate(point)?;
+        self.bilinear
+            .map_or(Ok(value), |term| term.require_coefficient(value))
+    }
+}
+
 impl BoundRegionForm<f64> {
     pub(crate) fn require_jax_heat_form(&self) -> Result<(), Diagnostic> {
         let ([field], [row]) = (self.fields.as_slice(), self.form.rows.as_slice()) else {
@@ -48,6 +62,68 @@ impl BoundRegionForm<f64> {
         Ok(())
     }
 
+    fn heat_terms(&self) -> Result<Vec<HeatTerm<'_>>, Diagnostic> {
+        let [row] = self.form.rows.as_slice() else {
+            return Err(invalid("experimental heat requires one equation"));
+        };
+        let [source] = row.forcing.as_slice() else {
+            return Err(invalid("experimental heat export requires scalar forcing"));
+        };
+        Ok(row
+            .terms
+            .iter()
+            .map(|term| HeatTerm {
+                input: if term.derivative { "rate" } else { "state" },
+                bilinear: Some(term),
+                coefficient: &term.coefficient,
+            })
+            .chain(std::iter::once(HeatTerm {
+                input: "one",
+                bilinear: None,
+                coefficient: source,
+            }))
+            .collect())
+    }
+
+    fn physical_points(
+        &self,
+        geometries: &[AffineGeometryMap],
+        quadrature: &QuadratureRule,
+    ) -> Result<QuadraturePoints, Diagnostic> {
+        geometries
+            .iter()
+            .map(|geom| {
+                self.validate_geometry(geom, quadrature)?;
+                quadrature
+                    .points()
+                    .iter()
+                    .map(|qp| {
+                        let mut point = vec![0.; self.form.dimension];
+                        geom.map_point(&qp.coordinates, &mut point)?;
+                        Ok(point)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    pub(crate) fn jax_native_coefficients(
+        &self,
+        geometries: &[AffineGeometryMap],
+        quadrature: &QuadratureRule,
+    ) -> Result<Vec<Vec<Vec<f64>>>, Diagnostic> {
+        let points = self.physical_points(geometries, quadrature)?;
+        self.heat_terms()?
+            .iter()
+            .map(|term| {
+                points
+                    .iter()
+                    .map(|cell| cell.iter().map(|p| term.evaluate(p)).collect())
+                    .collect()
+            })
+            .collect()
+    }
+
     pub(crate) fn jax_terms(
         &self,
         geometries: &[AffineGeometryMap],
@@ -57,45 +133,24 @@ impl BoundRegionForm<f64> {
         let [field] = self.fields.as_slice() else {
             return Err(invalid("experimental heat requires one scalar field"));
         };
-        let [row] = self.form.rows.as_slice() else {
-            return Err(invalid("experimental heat requires one equation"));
-        };
-        let [source] = row.forcing.as_slice() else {
-            return Err(invalid("experimental heat export requires scalar forcing"));
-        };
-        let terms = row
-            .terms
-            .iter()
-            .map(|term| {
-                (
-                    if term.derivative { "rate" } else { "state" },
-                    Some(term.pairing),
-                    &term.coefficient,
-                    term.positive_diffusion,
-                )
-            })
-            .chain(std::iter::once(("one", None, source, false)))
-            .collect::<Vec<_>>();
+        let terms = self.heat_terms()?;
         let space = DiscreteSpace::new(field.space, self.reference)?;
-        let mut points = Vec::with_capacity(geometries.len());
+        let points = self.physical_points(geometries, quadrature)?;
         let mut tables = vec![Vec::with_capacity(geometries.len()); terms.len()];
         for geom in geometries {
-            self.validate_geometry(geom, quadrature)?;
-            let mut positions = Vec::new();
             let mut local = vec![Vec::new(); terms.len()];
             for qp in quadrature.points() {
-                let mut point = vec![0.; 2];
-                geom.map_point(&qp.coordinates, &mut point)?;
-                positions.push(point);
                 let table = space.tabulate_field_on(geom, &qp.coordinates, 1)?;
                 let scale = self.row_multipliers[0] * qp.weight * geom.measure_scale();
                 for (term, output) in terms.iter().zip(&mut local) {
                     let mut rows = Vec::with_capacity(4);
                     for i in 0..4 {
                         let test = basis(&table, i)?;
-                        let values = if let Some(pairing) = term.1 {
+                        let values = if let Some(bilinear) = term.bilinear {
                             (0..4)
-                                .map(|j| Ok(scale * pairing.entry(test, basis(&table, j)?)))
+                                .map(
+                                    |j| Ok(scale * bilinear.pairing.entry(test, basis(&table, j)?)),
+                                )
                                 .collect::<Result<Vec<_>, Diagnostic>>()?
                         } else {
                             vec![-scale * test.value[0]]
@@ -108,14 +163,13 @@ impl BoundRegionForm<f64> {
             for (table, cell) in tables.iter_mut().zip(local) {
                 table.push(cell);
             }
-            points.push(positions);
         }
         let terms = terms
             .into_iter()
             .zip(tables)
-            .map(|((input, _, expr, positive), weights)| {
-                let expr = expr.jax_expression(parameters)?;
-                Ok(json!({"input":input,"expr":expr,"weights":weights,"positive":positive}))
+            .map(|(term, weights)| {
+                let expr = term.coefficient.jax_expression(parameters)?;
+                Ok(json!({"input":term.input,"expr":expr,"weights":weights,"positive":term.bilinear.is_some_and(|v| v.positive_diffusion)}))
             })
             .collect::<Result<Vec<_>, Diagnostic>>()?;
         Ok((points, terms))

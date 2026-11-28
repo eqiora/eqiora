@@ -124,6 +124,14 @@ public component AffineStorage(
                     .iter()
                     .any(|op| op[0] == "parameter")
         }));
+        let coefficients = plan.experimental_jax_heat_native_coefficients(0.5).unwrap();
+        for (term, samples) in data["terms"].as_array().unwrap().iter().zip(coefficients) {
+            let expected = if term["input"] == "one" { 0.0 } else { 1.0 };
+            assert_eq!(samples.len(), 4);
+            assert!(samples.iter().all(|cell| cell.len()
+                == data["points"][0].as_array().unwrap().len()
+                && cell.iter().all(|value| *value == expected)));
+        }
         // Constant unit rate integrates to the volume. The affine initial state has
         // zero volume-integrated diffusion against the partition of unity.
         let sample = plan

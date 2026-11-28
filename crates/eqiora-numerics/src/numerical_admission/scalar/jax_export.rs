@@ -125,12 +125,10 @@ impl CommonSpatialPlan {
     pub fn experimental_jax_heat_export(&self) -> Result<Value, Diagnostic> {
         let sample = self.jax_heat_sample(0.)?;
         let mut parameters = Vec::new();
-        let mut geometries = Vec::new();
-        let mut cells = Vec::new();
-        for cell in 0..sample.mapping.cell_domains().len() {
-            geometries.push(sample.geometry(cell)?);
-            cells.push(sample.dofs(cell)?);
-        }
+        let geometries = sample.geometries()?;
+        let cells = (0..geometries.len())
+            .map(|cell| sample.dofs(cell))
+            .collect::<Result<Vec<_>, _>>()?;
         let (points, terms) = sample
             .form
             .jax_terms(&geometries, &sample.rule, &mut parameters)?;
@@ -168,6 +166,21 @@ impl CommonSpatialPlan {
         )
     }
 
+    /// Evaluate the native SI coefficient for every [term][cell][quadrature point].
+    ///
+    /// # Errors
+    /// Rejects unsupported heat forms and invalid native coefficient values.
+    #[doc(hidden)]
+    pub fn experimental_jax_heat_native_coefficients(
+        &self,
+        t: f64,
+    ) -> Result<Vec<Vec<Vec<f64>>>, Diagnostic> {
+        let sample = self.jax_heat_sample(t)?;
+        sample
+            .form
+            .jax_native_coefficients(&sample.geometries()?, &sample.rule)
+    }
+
     /// Native weak residual before Dirichlet elimination in full nodal order.
     /// The State and rate are physical SI coefficients, including their trace values.
     ///
@@ -203,6 +216,11 @@ impl CommonSpatialPlan {
     }
 }
 impl HeatSample<'_> {
+    fn geometries(&self) -> Result<Vec<AffineGeometryMap>, Diagnostic> {
+        (0..self.mapping.cell_domains().len())
+            .map(|cell| self.geometry(cell))
+            .collect()
+    }
     fn dofs(&self, cell: usize) -> Result<Vec<usize>, Diagnostic> {
         self.mapping
             .cell_field_keys(cell, self.field)?
