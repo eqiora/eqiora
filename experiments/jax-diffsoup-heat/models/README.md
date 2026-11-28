@@ -64,10 +64,13 @@ or workload-specific budgets. Any budget miss outputs the errors and
 exits with status 1. Adjust the native step count to reach the targets and
 check both lanes against the same budgets at both times.
 
-The Python linear-solve policy used here exposes no worker-count option.
-The native trajectory JVP constructs a linear solve request that uses the
-backend's default execution. On the 4 × 4 and 8 × 8 smoke runs the plan reported one worker and every
-forward and derivative solve reported `eqiora.host.serial`, including with
-`RAYON_NUM_THREADS=4`. These times characterize serial execution. The RFC's
-multicore comparison needs a run whose forward and derivative solve reports
-confirm threaded execution.
+Every forward and derivative solve on the 4 × 4 and 8 × 8 meshes reported
+`eqiora.host.serial` and one plan worker, including with
+`RAYON_NUM_THREADS=4`. The Python linear-solve policy exposes no worker option.
+
+A Rust probe reopened each 4 × 4 plan and requested the same model, mesh,
+spatial method, time step and linear solver with a run-owned Rayon pool.
+Both models returned `EQ0807` during plan resolution at one and four Rayon
+workers. The [scalar spatial policy check](../../../crates/eqiora-numerics/src/numerical_admission/native/recognition.rs)
+requires the serial execution provider and one worker. These serial runs
+leave the RFC's comparison with native CPU threads open.
