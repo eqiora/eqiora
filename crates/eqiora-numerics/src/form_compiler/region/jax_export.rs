@@ -5,13 +5,11 @@ use crate::discrete_space::{DiscreteSpace, PhysicalBasisTabulation};
 use eqiora_meshing::{AffineGeometryMap, GeometryMap, QuadratureRule};
 use serde_json::{Value, json};
 
+/// Physical coordinates indexed by cell, quadrature point and spatial axis.
+type QuadraturePoints = Vec<Vec<Vec<f64>>>;
+
 impl BoundRegionForm<f64> {
-    pub(crate) fn jax_terms(
-        &self,
-        geometries: &[AffineGeometryMap],
-        quadrature: &QuadratureRule,
-        parameters: &mut Vec<RawId>,
-    ) -> Result<(Vec<Vec<Vec<f64>>>, Vec<Value>), Diagnostic> {
+    pub(crate) fn require_jax_heat_form(&self) -> Result<(), Diagnostic> {
         let ([field], [row]) = (self.fields.as_slice(), self.form.rows.as_slice()) else {
             return Err(invalid(
                 "experimental heat export requires a single scalar equation",
@@ -33,32 +31,51 @@ impl BoundRegionForm<f64> {
                 "experimental heat export requires a Cartesian scalar Q1 volume form",
             ));
         }
+        if !row.terms.iter().any(|term| term.derivative)
+            || !row.terms.iter().any(|term| !term.derivative)
+            || row.terms.iter().any(|term| {
+                term.trial != field.field
+                    || match term.derivative {
+                        true => term.pairing != Pairing::Value,
+                        false => term.pairing != Pairing::Gradient || !term.positive_diffusion,
+                    }
+            })
+        {
+            return Err(invalid(
+                "experimental heat requires a scalar storage rate and isotropic self-diffusion",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn jax_terms(
+        &self,
+        geometries: &[AffineGeometryMap],
+        quadrature: &QuadratureRule,
+        parameters: &mut Vec<RawId>,
+    ) -> Result<(QuadraturePoints, Vec<Value>), Diagnostic> {
+        let [field] = self.fields.as_slice() else {
+            return Err(invalid("experimental heat requires one scalar field"));
+        };
+        let [row] = self.form.rows.as_slice() else {
+            return Err(invalid("experimental heat requires one equation"));
+        };
         let [source] = row.forcing.as_slice() else {
             return Err(invalid("experimental heat export requires scalar forcing"));
         };
-        if !row.terms.iter().any(|term| term.derivative)
-            || !row.terms.iter().any(|term| !term.derivative)
-        {
-            return Err(invalid(
-                "experimental heat export requires storage and a spatial term",
-            ));
-        }
         let terms = row
             .terms
             .iter()
             .map(|term| {
-                if term.trial != field.field {
-                    return Err(invalid("experimental heat term references another field"));
-                }
-                Ok((
+                (
                     if term.derivative { "rate" } else { "state" },
                     Some(term.pairing),
                     &term.coefficient,
                     term.positive_diffusion,
-                ))
+                )
             })
-            .chain(std::iter::once(Ok(("one", None, source, false))))
-            .collect::<Result<Vec<_>, _>>()?;
+            .chain(std::iter::once(("one", None, source, false)))
+            .collect::<Vec<_>>();
         let space = DiscreteSpace::new(field.space, self.reference)?;
         let mut points = Vec::with_capacity(geometries.len());
         let mut tables = vec![Vec::with_capacity(geometries.len()); terms.len()];

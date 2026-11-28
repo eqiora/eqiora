@@ -27,9 +27,7 @@ impl Data<f64> {
                 // The native affine projection of a linear law can have no external
                 // inputs, e.g. the time-derivative column of constant heat capacity.
                 // Its numerical value then belongs to the fixed data.
-                Next::Visit(Expression::Data(data))
-                    if matches!(data.0.as_ref(), Node::Affine(_))
-                        && data.constant_in_direction(&|_| 1.)? =>
+                Next::Visit(Expression::Data(data)) if matches!(data.0.as_ref(), Node::Affine(affine) if affine.is_fixed_projection()) =>
                 {
                     ops.push(json!(["constant", data.evaluate(&[0., 0.])?]));
                     continue;

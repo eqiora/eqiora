@@ -130,6 +130,37 @@ public component AffineStorage(
             .experimental_jax_heat_native_residual(0., initial_values, &[1.; 9])
             .unwrap();
         assert!((sample.iter().sum::<f64>() - 1.).abs() < 1e-12);
+        // Both the trace value and its first time derivative vanish at export time.
+        // A fixed boundary lift still cannot represent this native law.
+        let changing_trace = compile_model(
+            "changing-trace.eqi",
+            &source.replace("trace(u) = 0 [m]", "trace(u) = time()*time()*1[m/s^2]"),
+            &geometry,
+            "AffineStorage",
+            &supports,
+            &[("diffusivity", DynQuantity::new(1.0, diffusion_dimension))],
+        );
+        let changing_plan = ResolvedCommonPlan::resolve(
+            &changing_trace,
+            cartesian_rectangle_resources(&geometry, [2, 2]),
+            CommonSpatialPolicy::Q1,
+            CommonSolvePolicy::Linear(linear.clone()),
+            None,
+            Some(temporal.clone()),
+            &REFERENCE_LINEAR_SOLVER,
+            None,
+            None,
+        )
+        .unwrap();
+        let err = changing_plan
+            .as_spatial()
+            .unwrap()
+            .experimental_jax_heat_export()
+            .unwrap_err();
+        assert!(
+            err.message()
+                .contains("experimental heat supports fixed Dirichlet")
+        );
     }
     assert_eq!(initial_values.len(), vertex_points.len());
     for (point, value) in vertex_points.iter().zip(initial_values) {
