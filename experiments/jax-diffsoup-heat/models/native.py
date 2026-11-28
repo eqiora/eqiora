@@ -1,0 +1,77 @@
+"""Create either experiment model through the public Eqiora frontend and Q1 solver."""
+from pathlib import Path
+
+import eqiora
+
+
+def resolve_model(
+    case: str, cells: int, step_s: float, parameters: dict[str, float] | None = None
+):
+    """Return the compiled model and the native fixed-step plan."""
+    path, entry = {"A": ("model_a.eqi", "HeatA"), "B": ("model_b.eqi", "HeatB")}[case]
+    graph = eqiora.geometry.GeometryGraph()
+    square = graph.rectangle(x_bounds=(0.0, 1.0), y_bounds=(0.0, 1.0))
+    faces = ("left", "right", "bottom", "top")
+    geometry = graph.build(square, named_topology={
+        "body": square.region, **dict(zip(faces, square.boundaries, strict=True)),
+    })
+    body = geometry.selection("body")
+    defaults = {"conductivity": 1.0}
+    if case == "B":
+        defaults["slope"] = 0.5
+    model = eqiora.compile(
+        path=Path(__file__).with_name(path), entry=entry, geometry=geometry,
+        bindings={**defaults, "body": body, **{f: (geometry.selection(f), body) for f in faces}},
+    )
+    for name, value in (parameters or {}).items():
+        ref = model.parameter(name)
+        model = model.commit(model.preview_value_edit(ref.id, value))
+    mesh = eqiora.meshing.generate(eqiora.meshing.resolve(
+        geometry, eqiora.meshing.CartesianMesher(cells=(cells, cells))))
+    linear = eqiora.solve.Linear(
+        algorithm=eqiora.solve.LinearSolver.BiConjugateGradientStabilized,
+        preconditioner=eqiora.solve.Preconditioner.Identity,
+        reduction=eqiora.solve.Reduction.Reproducible,
+        provider=eqiora.solve.SolverProvider.reference(),
+        relative_tolerance=1e-12, absolute_tolerance=1e-14, maximum_iterations=1000,
+    )
+    plan = eqiora.resolve(model, mesh=mesh, spatial=eqiora.fem.Q1(), solve=linear,
+                          temporal=eqiora.time.BackwardEuler(step_s=step_s))
+    return model, plan
+
+
+def reference_errors(case, cells, parameters):
+    """Compare the native final field and JVPs with the continuum solution at 0.25 s."""
+    import numpy as np
+    from reference import temperature_and_gradient
+
+    names = ("conductivity",) if case == "A" else ("conductivity", "slope")
+    model, plan = resolve_model(case, cells, step_s=0.25 / cells, parameters=parameters)
+    program = eqiora.diff.compile(
+        plan, inputs=[model.parameter(name) for name in names],
+        outputs=[model.field("definition.temperature")], state=eqiora.State.initial(plan),
+        steps=cells, output_steps=(cells,),
+    )
+    values = tuple(parameters[name] for name in names)
+    evaluation = program.evaluate(values)
+    x, y = plan.mesh.coordinates.T
+    temperature, gradients = temperature_and_gradient(case, x, y, 0.25, values)
+    errors = {"temperature": np.max(np.abs(evaluation.primal().output[0][-1] - temperature))}
+    for name, direction, expected in zip(names, np.eye(len(names)), gradients, strict=True):
+        tangent = evaluation.jvp(tuple(direction)).tangent[0][-1]
+        errors[name] = np.max(np.abs(tangent - expected))
+    return errors
+
+
+if __name__ == "__main__":
+    for case, parameters in (
+        ("A", {"conductivity": 1.25}),
+        ("B", {"conductivity": 1.25, "slope": 0.25}),
+    ):
+        previous = None
+        for cells in (2, 4, 8):
+            errors = reference_errors(case, cells, parameters)
+            print(case, cells, "max errors", errors)
+            if previous and not all(errors[k] < previous[k] for k in errors):
+                raise ValueError(f"Native {case} failed its field or sensitivity refinement check")
+            previous = errors

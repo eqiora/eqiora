@@ -1,0 +1,30 @@
+import Eqiora.Scalar.scalar as scalar;
+
+public component HeatA(
+  support body: volume(ambient_dimension = 2),
+  support left: boundary(parent = body), support right: boundary(parent = body),
+  support bottom: boundary(parent = body), support top: boundary(parent = body),
+  parameter conductivity: W/(m*K)
+) {
+  variable bx: 1 on body in smooth;
+  variable by: 1 on body in smooth;
+  relation x_factor on body { bx = coordinate(0)/1[m] * (1 - coordinate(0)/1[m]); }
+  relation y_factor on body { by = coordinate(1)/1[m] * (1 - coordinate(1)/1[m]); }
+  variable heating: W/m^3 on body in smooth;
+  relation source_value on body {
+    heating = 1[W/m^3] * (conductivity / 1[W/(m*K)]) * (
+      bx*by + 2*(conductivity / 1[W/(m*K)])*(time() / 1[s])*(bx+by)
+    );
+  }
+
+  state temperature: K on body in h1;
+  initial { temperature = 300[K]; }
+  instance heat: scalar.TransientHeat2d(
+    body=body, temperature=temperature, conductivity=conductivity,
+    capacity=1[J/(m^3*K)], heating=heating
+  );
+  relation left_value on left { trace(temperature) = 300[K]; }
+  relation right_value on right { trace(temperature) = 300[K]; }
+  relation bottom_value on bottom { trace(temperature) = 300[K]; }
+  relation top_value on top { trace(temperature) = 300[K]; }
+}
