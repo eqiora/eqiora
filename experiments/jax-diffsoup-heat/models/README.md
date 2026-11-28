@@ -60,7 +60,7 @@ observation times and output gradients. Set absolute error budgets for the
 temperature and each gradient before comparing runs. The default budgets
 are the experiment's finest-grid accuracy targets. Pass `--max-errors` in
 temperature, conductivity, slope order (omit slope for A) to enforce tighter
-or workload-specific budgets. An explicit budget miss outputs the errors and
+or workload-specific budgets. Any budget miss outputs the errors and
 exits with status 1. Adjust the native step count to reach the targets and
 check both lanes against the same budgets at both times.
 

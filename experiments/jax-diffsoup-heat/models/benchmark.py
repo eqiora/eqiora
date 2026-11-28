@@ -110,5 +110,5 @@ if __name__ == "__main__":
         parser.error("need at least 2 cells per axis, positive even steps, and a warm repeat")
     report = benchmark(args.case, args.cells, args.steps, args.repeats, args.max_errors)
     print(json.dumps(report, allow_nan=False))
-    if args.max_errors is not None and not report["within_error_limits"]:
+    if not report["within_error_limits"]:
         raise SystemExit(1)
