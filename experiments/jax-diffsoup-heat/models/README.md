@@ -37,3 +37,37 @@ of the manufactured source on the same Parameters. The function
 For B, measure an interior point at two distinct positive times. The two
 sensitivity rows then have determinant `Φ² t₁ t₂ (t₂−t₁)`, so they identify
 both Parameters. Multiple positions at only one time give proportional rows.
+
+## Native CPU timing
+
+Use a release build of the experiment checkout for performance comparisons.
+Run each case and mesh in a fresh process, for example
+`python models/benchmark.py B --cells 8 --steps 8 --repeats 3` from the
+experiment directory. The JSON gives one maximum nodal error per quantity at
+each of 0.25 and 0.5 s, over the interior Q1 vertices used by the JAX check.
+Inputs come from the native model's bound Parameter values.
+
+The setup timer covers model compilation, mesh generation, plan resolution
+and the initial state. Each timed call starts a fresh differentiation program
+on that plan. This executes the default-point forward trajectory once, applies
+one unit JVP per Parameter and copies the interior temperatures and tangents
+to host arrays. Eqiora caches the forward solution inside each program.
+The first call and subsequent calls in the same process are reported
+separately. Peak RSS covers the whole process, including Python and Eqiora.
+
+For a speed comparison, use the same host, mesh, precision, Parameters,
+observation times and output gradients. Set absolute error budgets for the
+temperature and each gradient before comparing runs. The default budgets
+are the experiment's finest-grid accuracy targets. Pass `--max-errors` in
+temperature, conductivity, slope order (omit slope for A) to enforce tighter
+or workload-specific budgets. An explicit budget miss outputs the errors and
+exits with status 1. Adjust the native step count to reach the targets and
+check both lanes against the same budgets at both times.
+
+The Python linear-solve policy used here exposes no worker-count option.
+The native trajectory JVP constructs a linear solve request that uses the
+backend's default execution. On the 4 × 4 and 8 × 8 smoke runs the plan reported one worker and every
+forward and derivative solve reported `eqiora.host.serial`, including with
+`RAYON_NUM_THREADS=4`. These times characterize serial execution. The RFC's
+multicore comparison needs a run whose forward and derivative solve reports
+confirm threaded execution.
