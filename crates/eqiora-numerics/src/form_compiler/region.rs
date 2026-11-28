@@ -15,6 +15,8 @@ use super::spatial::data::{Context, Data};
 pub(crate) mod balance;
 mod binding;
 mod graph;
+#[cfg(feature = "experimental-jax-diffsoup")]
+mod jax_export;
 pub(crate) use graph::RegionGraph;
 mod boundary;
 mod datum;

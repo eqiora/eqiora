@@ -21,6 +21,33 @@ pub(crate) struct RegionBoundaryLaw<S: Coefficient> {
 }
 
 impl<S: Coefficient> RegionBoundaryLaw<S> {
+    #[cfg(feature = "experimental-jax-diffsoup")]
+    pub(crate) fn require_jax_static_boundary(&self) -> Result<(), Diagnostic> {
+        let PrescribedDatum::Components(values) = &self.datum else {
+            return Err(invalid(
+                "experimental heat boundary requires a scalar datum",
+            ));
+        };
+        let [data] = values.as_slice() else {
+            return Err(invalid("experimental heat boundary requires one component"));
+        };
+        let constant = data.constant_in_direction(&|input| {
+            f64::from(!matches!(input.symbol(), SymbolRef::Coordinate { .. }))
+        })?;
+        match self.quantity {
+            PhysicalBoundaryQuantity::Trace if constant => Ok(()),
+            PhysicalBoundaryQuantity::Flux
+                if data.constant_in_direction(&|_| 1.)?
+                    && data.evaluate(&[0., 0.])? == <S as From<f64>>::from(0.) =>
+            {
+                Ok(())
+            }
+            _ => Err(invalid(
+                "experimental heat supports fixed Dirichlet and identically zero natural data",
+            )),
+        }
+    }
+
     pub(in crate::form_compiler) fn is_homogeneous_trace(
         &self,
         dimension: usize,

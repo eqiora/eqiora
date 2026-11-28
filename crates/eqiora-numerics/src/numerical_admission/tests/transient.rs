@@ -110,6 +110,27 @@ public component AffineStorage(
     let plan = resolved.as_spatial().unwrap();
     let initial = plan.initial_state(Some(0.0), Vec::new()).unwrap();
     let initial_values = initial.spatial_values().unwrap();
+    #[cfg(feature = "experimental-jax-diffsoup")]
+    {
+        let data = plan.experimental_jax_heat_export().unwrap();
+        assert_eq!(data["ndofs"], 9);
+        assert_eq!(data["dirichlet"].as_array().unwrap().len(), 8);
+        assert_eq!(data["parameters"].as_array().unwrap().len(), 1);
+        assert!(data["terms"].as_array().unwrap().iter().any(|t| {
+            t["positive"] == true
+                && t["expr"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|op| op[0] == "parameter")
+        }));
+        // Constant unit rate integrates to the volume. The affine initial state has
+        // zero volume-integrated diffusion against the partition of unity.
+        let sample = plan
+            .experimental_jax_heat_native_residual(0., initial_values, &[1.; 9])
+            .unwrap();
+        assert!((sample.iter().sum::<f64>() - 1.).abs() < 1e-12);
+    }
     assert_eq!(initial_values.len(), vertex_points.len());
     for (point, value) in vertex_points.iter().zip(initial_values) {
         let expected = point[0];

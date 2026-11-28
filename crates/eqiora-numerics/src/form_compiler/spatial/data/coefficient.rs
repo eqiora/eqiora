@@ -6,6 +6,8 @@ use num_traits::{One, Signed, Zero};
 use std::collections::{HashMap, HashSet};
 
 mod expression;
+#[cfg(feature = "experimental-jax-diffsoup")]
+mod jax_export;
 use expression::{Algebra, Expression};
 
 type Scale = Complex<BigRational>;
