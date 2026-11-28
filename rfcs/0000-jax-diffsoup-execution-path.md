@@ -372,9 +372,10 @@ Eqiora output.
 - Compile cost: first-call time is reported as the number of repeated solves
   needed to break even with the native path. That number is smaller than the
   number of solves in the estimation workload of step 4.
-- Upkeep: the experiment records the adapter's size, the diff-soup public
-  names it uses, and how those names changed between diff-soup's last two
-  releases.
+- Upkeep: record the adapter's line count for Model A and the lines added
+  for Model B. Adding a model that uses the supported terms and expression
+  operations must add zero adapter lines. Also record the diff-soup public
+  names used and their changes between its last two releases.
 
 **What passing shows.** It supports Stage 1 only. It does not show coverage
 of FSI, events or distributed execution.
