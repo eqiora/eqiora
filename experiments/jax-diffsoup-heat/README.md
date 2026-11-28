@@ -46,7 +46,7 @@ python -m pip install 'maturin==1.15.0' 'diff-soup==1.2.0' 'jax==0.11.2' pytest
 maturin develop --release --features experimental-jax-diffsoup
 export JAX_PLATFORMS=cpu JAX_ENABLE_X64=1
 cd experiments/jax-diffsoup-heat
-python -m pytest -q test_adapter.py test_solver.py
+python -m pytest -q
 set -e
 for case in A B; do
     python check_residual.py "$case" --cells 2
