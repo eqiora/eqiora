@@ -5,6 +5,8 @@ mod compatible;
 mod complex;
 mod harmonic;
 pub(super) mod interval;
+#[cfg(feature = "experimental-jax-diffsoup")]
+mod jax_export;
 mod nonlinear;
 mod reactions;
 pub(super) mod regions;

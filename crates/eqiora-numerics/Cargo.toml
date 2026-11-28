@@ -42,3 +42,6 @@ tracing = { workspace = true }
 
 [lints]
 workspace = true
+
+[features]
+experimental-jax-diffsoup = []
