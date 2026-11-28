@@ -23,7 +23,9 @@ impl BoundRegionForm<f64> {
                 != eqiora_realization::Space::continuous_lagrange(std::num::NonZeroU16::MIN)
             || field.range.len() != 4
             || !self.eliminations.is_empty()
-            || !row.flux.is_empty()
+            // Trial fluxes retain the constitutive witness for a volume term.
+            // The native volume evaluator skips them in the prescribed flux load.
+            || row.flux.iter().any(|flux| !matches!(flux, flux::FluxTerm::Trial(_)))
             || !row.components.is_empty()
             || !row.dyadics.is_empty()
         {
