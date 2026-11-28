@@ -63,8 +63,19 @@ impl CommonSpatialPlan {
             .boundary_laws()
             .get(field)
             .ok_or_else(|| invalid("missing heat boundary laws"))?;
-        for law in laws.values() {
-            law.require_jax_static_boundary()?;
+        let support = region.cartesian()?;
+        let sides = [BoundarySide::Lower, BoundarySide::Upper];
+        for axis in 0..2 {
+            for side in sides {
+                let law = support
+                    .boundaries
+                    .get(&(axis, side))
+                    .and_then(|id| laws.get(id))
+                    .ok_or_else(|| {
+                        invalid("experimental heat requires a law on every rectangle side")
+                    })?;
+                law.require_jax_static_boundary()?;
+            }
         }
         let mut bound = equations.clone();
         for region in &mut bound.regions {
@@ -95,6 +106,7 @@ impl CommonSpatialPlan {
             .forms
             .try_into()
             .map_err(|_| invalid("experimental heat requires one bound form"))?;
+        form.require_jax_heat_form()?;
         Ok(HeatSample {
             mesh: mesh.mesh(),
             mapping,
