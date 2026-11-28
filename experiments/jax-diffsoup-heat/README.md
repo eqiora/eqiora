@@ -102,6 +102,12 @@ The absolute error fell at each refinement for every parameter. The
 respective fits took 11 and 6 directional solves, starting from 70% of
 the true parameters.
 
+On the 16×16 mesh, `jax.vmap` ran Model B at two distinct pairs of
+conductivity and slope in one batch on CPU with JIDA/KLU. Both temperature
+fields and all four parameter derivatives met the same analytic error
+targets. Perturbing any one parameter gave zero derivative in the other
+sample at every free node and both output times.
+
 The table below measures 16×16 on one Linux Xeon Gold 6346 host with a
 release build and a fresh process per row. Each process could use eight
 logical CPUs. Native backward Euler took 16 steps and its linear solves
