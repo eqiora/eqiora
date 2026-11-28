@@ -270,6 +270,18 @@ impl PyPlan {
     }
 
     #[cfg(feature = "experimental-jax-diffsoup")]
+    fn _experimental_jax_heat_native_coefficients(
+        &self,
+        py: Python<'_>,
+        t: f64,
+    ) -> PyResult<Vec<Vec<Vec<f64>>>> {
+        self.linear_native()
+            .ok_or_else(|| PyTypeError::new_err("expected a spatial Plan"))?
+            .experimental_jax_heat_native_coefficients(t)
+            .map_err(|d| validation_error(py, &[d]))
+    }
+
+    #[cfg(feature = "experimental-jax-diffsoup")]
     fn _experimental_jax_heat_native_residual(
         &self,
         py: Python<'_>,
