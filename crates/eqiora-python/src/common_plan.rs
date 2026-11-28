@@ -38,6 +38,8 @@ mod compatible;
 mod eigen;
 mod enforcement;
 pub(crate) mod harmonic;
+#[cfg(feature = "experimental-jax-diffsoup")]
+mod jax_heat;
 use capability_view::{
     PyFormulationKind, PyFormulationSelectionMode, PyFormulationView, PyIncompressibleFlowPlanView,
     PySpatialPlanView, PyTimePlanView,
@@ -262,6 +264,25 @@ impl PyPlan {
 
 #[pymethods]
 impl PyPlan {
+    #[cfg(feature = "experimental-jax-diffsoup")]
+    fn _experimental_jax_heat_export<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        jax_heat::export(self, py)
+    }
+
+    #[cfg(feature = "experimental-jax-diffsoup")]
+    fn _experimental_jax_heat_native_residual(
+        &self,
+        py: Python<'_>,
+        t: f64,
+        state: Vec<f64>,
+        rate: Vec<f64>,
+    ) -> PyResult<Vec<f64>> {
+        self.linear_native()
+            .ok_or_else(|| PyTypeError::new_err("expected a spatial Plan"))?
+            .experimental_jax_heat_native_residual(t, &state, &rate)
+            .map_err(|d| validation_error(py, &[d]))
+    }
+
     /// Return a new Plan resolved for this explicit relative Run schedule.
     ///
     /// Supports autonomous real scalar Q1 BackwardEuler with positive own storage.
