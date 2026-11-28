@@ -1,6 +1,7 @@
 """Measure Q1 nodal temperature and sensitivity errors against the manufactured field."""
 
 import argparse
+from itertools import pairwise
 
 import diff_soup as ds
 import eqiora
@@ -51,37 +52,56 @@ def observation(case, cells, linear):
     return run, np.asarray(default[slots]), xy, ts
 
 
-def check(case, cells, linear):
+def require_refinement(cells):
+    if len(cells) < 2 or min(cells) < 2 or any(b <= a for a, b in pairwise(cells)):
+        raise ValueError(
+            "refinement requires two or more strictly increasing mesh sizes ≥ 2"
+        )
+
+
+def reference_comparison(case, theta, xy, ts, values, gradients):
+    reference, slopes = temperature_and_gradient(
+        case, xy[:, 0], xy[:, 1], ts[:, None], theta
+    )
+    errors = np.stack(
+        [
+            np.max(abs(observed - expected), axis=1)
+            for observed, expected in zip(
+                (values, *gradients), (reference, *slopes), strict=True
+            )
+        ],
+        axis=1,
+    )
+    if not np.all(np.isfinite(errors)):
+        raise ArithmeticError("non-finite solution or sensitivity")
+    limits = np.array(
+        [
+            0.01 * np.max(abs(reference - 300.0)),
+            *(0.02 * np.max(abs(g)) for g in slopes),
+        ]
+    )
+    return errors, limits
+
+
+def check(case, cells, linear, *, finest):
     run, theta, xy, ts = observation(case, cells, linear)
-
-    def directional(theta, tangent):
-        return jax.jvp(run, (theta,), (tangent,), has_aux=True)
-
-    evaluate = jax.jit(directional)
-    grad = []
+    evaluate = jax.jit(lambda p, d: jax.jvp(run, (p,), (d,), has_aux=True))
+    gradients = []
     for tangent in np.eye(len(theta)):
         values, derivative, ok = evaluate(theta, tangent)
         if not bool(ok):
             raise RuntimeError(f"{case}: diff-soup failed at cells={cells}")
-        grad.append(np.asarray(derivative))
-    reference, slopes = temperature_and_gradient(
-        case, xy[:, 0], xy[:, 1], ts[:, None], theta
+        gradients.append(np.asarray(derivative))
+    by_time, limits = reference_comparison(
+        case, theta, xy, ts, np.asarray(values), gradients
     )
-    errors = np.array(
-        [
-            np.max(abs(np.asarray(values) - reference)),
-            *(
-                np.max(abs(observed - expected))
-                for observed, expected in zip(grad, slopes, strict=True)
-            ),
-        ]
-    )
-    if not np.all(np.isfinite(errors)):
-        raise ArithmeticError("non-finite solution or sensitivity")
+    errors = by_time.max(axis=0)
     print(
         f"{case} {cells}x{cells}: temperature and parameter-gradient max errors {errors}",
         flush=True,
     )
+    if finest and np.any(errors > limits):
+        raise AssertionError(f"finest-grid errors {errors} exceed {limits}")
     return errors
 
 
@@ -91,7 +111,10 @@ if __name__ == "__main__":
     parser.add_argument("--cells", type=int, nargs="+", default=[4, 8, 16])
     parser.add_argument("--linear", choices=["klu", "cudss"], default="klu")
     args = parser.parse_args()
-    errors = [check(args.case, n, args.linear) for n in args.cells]
+    require_refinement(args.cells)
+    errors = [
+        check(args.case, n, args.linear, finest=n == args.cells[-1]) for n in args.cells
+    ]
     for i in range(1, len(errors)):
         order = np.log(errors[i - 1] / errors[i]) / np.log(
             args.cells[i] / args.cells[i - 1]
@@ -101,5 +124,5 @@ if __name__ == "__main__":
         )
         # Smooth polynomial fields on a uniform square mesh have O(h²) Q1
         # temperature error, also after differentiating these smooth fixtures.
-        if np.any(order < 1.5):
+        if not np.isfinite(order).all() or np.any(order < 1.5):
             raise AssertionError("mesh refinement did not approach second order")

@@ -1,7 +1,7 @@
 import jax
 import jax.numpy as jnp
 import numpy as np
-from adapter import HeatResidual
+from adapter import HeatResidual, _coefficient
 
 
 def test_shared_node_and_dirichlet_lift_in_residual_and_jvp():
@@ -44,3 +44,12 @@ def test_shared_node_and_dirichlet_lift_in_residual_and_jvp():
     np.testing.assert_allclose(value, [24.0])
     np.testing.assert_allclose(tangent, [8.0])
     assert np.isnan(evaluate(jnp.array([-1.0]))).all()
+
+
+def test_reciprocal_of_overflow_cannot_hide_an_invalid_coefficient():
+    program = [["constant", 1.0], ["constant", 1.0], ["parameter", 0], ["div"], ["div"]]
+    evaluate = jax.jit(
+        lambda theta: _coefficient(program, jnp.zeros((1, 1, 2)), 0.0, theta)
+    )
+    np.testing.assert_allclose(evaluate(jnp.array([2.0])), [[2.0]])
+    assert np.isnan(evaluate(jnp.array([0.0]))).all()

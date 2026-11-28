@@ -4,12 +4,12 @@ import argparse
 
 import jax
 import numpy as np
-from check_solution import observation
+from check_solution import observation, require_refinement
 from models.reference import temperature_and_gradient
 from scipy.optimize import least_squares
 
 
-def fit(case, cells, linear):
+def fit(case, cells, linear, *, finest):
     run, true, xy, ts = observation(case, cells, linear)
     center = np.flatnonzero((xy == (0.5, 0.5)).all(axis=1)).item()
     target, _ = temperature_and_gradient(case, 0.5, 0.5, ts, true)
@@ -25,13 +25,15 @@ def fit(case, cells, linear):
     # SciPy requests the residual and Jacobian at the same point separately.
     # Cache that point so both requests share the expensive time solves.
     cached = None
+    directional_solves = 0
 
     def evaluate(theta):
-        nonlocal cached
+        nonlocal cached, directional_solves
         if cached is None or not np.array_equal(theta, cached[0]):
             columns = []
             for e in np.eye(len(theta)):
                 y, dy, ok = direction(theta, e)
+                directional_solves += 1
                 if not bool(ok):
                     raise RuntimeError(f"failed {case} time solve in parameter fit")
                 columns.append(np.asarray(dy))
@@ -51,12 +53,14 @@ def fit(case, cells, linear):
         raise ArithmeticError(
             f"{case}: unidentifiable or unconverged fit: {result.message}"
         )
-    error = np.max(abs(result.x - true))
+    error = abs(result.x - true)
     print(
-        f"{case} {cells}x{cells}: estimate={result.x} truth={true} max_error={error:.5g} "
-        f"objective_evaluations={result.nfev}",
+        f"{case} {cells}x{cells}: estimate={result.x} truth={true} errors={error} "
+        f"objective_evaluations={result.nfev} directional_solves={directional_solves}",
         flush=True,
     )
+    if not np.isfinite(error).all() or (finest and np.any(error > 0.05 * abs(true))):
+        raise AssertionError(f"{case} failed the 5% per-parameter recovery target")
     return error
 
 
@@ -66,8 +70,13 @@ if __name__ == "__main__":
     parser.add_argument("--cells", type=int, nargs="+", default=[4, 8, 16])
     parser.add_argument("--linear", choices=["klu", "cudss"], default="klu")
     args = parser.parse_args()
-    errors = [fit(args.case, n, args.linear) for n in args.cells]
-    if len(errors) > 1 and not np.all(np.diff(errors) < 0):
+    require_refinement(args.cells)
+    if any(n % 2 for n in args.cells):
+        raise ValueError("the fitted center observation requires an even cell count")
+    errors = [
+        fit(args.case, n, args.linear, finest=n == args.cells[-1]) for n in args.cells
+    ]
+    if not np.all(np.diff(errors, axis=0) < 0):
         raise AssertionError(
             "estimated parameters did not approach the manufactured values on refinement"
         )

@@ -18,7 +18,7 @@ def _coefficient(program, points, t, theta):
     stack = []
     for op, *args in program:
         if op == "constant":
-            stack.append(args[0])
+            stack.append(jnp.asarray(args[0], dtype=jnp.float64))
         elif op == "coordinate":
             stack.append(points[:, :, args[0]])
         elif op == "parameter":
@@ -32,6 +32,10 @@ def _coefficient(program, points, t, theta):
             stack.append(_BINARY[op](stack.pop(), right))
         else:
             raise ValueError(f"unsupported Eqiora expression operation {op!r}")
+        # Native coefficient evaluation rejects an invalid intermediate, even
+        # when a later operation maps infinity back to a finite value.
+        result = stack[-1]
+        stack[-1] = jnp.where(jnp.isfinite(result), result, jnp.nan)
     if len(stack) != 1:
         raise ValueError("expected one coefficient value from the expression")
     return jnp.broadcast_to(jnp.asarray(stack[0], dtype=jnp.float64), points.shape[:2])
