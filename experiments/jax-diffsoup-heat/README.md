@@ -102,6 +102,25 @@ The absolute error fell at each refinement for every parameter. The
 respective fits took 11 and 6 directional solves, starting from 70% of
 the true parameters.
 
+The table below measures 16×16 on one Linux Xeon Gold 6346 host with a
+release build and a fresh process per row. Each process could use eight
+logical CPUs. Native backward Euler took 16 steps and its linear solves
+reported one worker. Both paths met the above error budgets at both
+observation times. A warm time is the median of three repetitions, including
+the host results. Other work was active on this shared host.
+
+| Model | CPU path | Setup (s) | First solve and gradients (s) | Warm (s) | Peak RSS (MiB) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A | Native serial | 0.078 | 2.70 | 2.68 | 51 |
+| A | JIDA/KLU | 0.944 | 7.88 | 0.132 | 539 |
+| B | Native serial | 0.059 | 4.62 | 4.56 | 51 |
+| B | JIDA/KLU | 0.803 | 9.54 | 0.290 | 573 |
+
+Stage 0 still needs a GPU run for accuracy, memory and timing. The
+[native placement check](models/README.md#native-cpu-timing) records why
+this workload currently lacks a multicore Rust timing. The GPU speed and
+break-even criteria remain open.
+
 The residual adapter is 108 lines and the solver wrapper is 65 lines,
 including comments and blank lines. Both models use the public
 `ImplicitProblem`, `DAEStructure`, `ResidualLinearization`,
