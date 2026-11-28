@@ -40,6 +40,8 @@ def check(case, cells):
 
     actual = np.asarray(jax.jit(evaluate)(theta))
     expected = native(plan)
+    if not (np.isfinite(actual).all() and np.isfinite(expected).all()):
+        raise ArithmeticError("nonfinite JAX or native residual")
     # Cell contractions subtract O(300 K) terms. Budget rounding against
     # those operands rather than assuming a small residual implies small terms.
     scale = max(
@@ -62,7 +64,11 @@ def check(case, cells):
             )
             return native(modified)
 
-        finite_difference = (perturbed(name, index, h) - perturbed(name, index, -h)) / (2 * h)
+        finite_difference = (perturbed(name, index, h) - perturbed(name, index, -h)) / (
+            2 * h
+        )
+        if not (np.isfinite(derivative).all() and np.isfinite(finite_difference).all()):
+            raise ArithmeticError(f"nonfinite residual derivative for {name}")
         np.testing.assert_allclose(
             derivative, finite_difference, rtol=0.0, atol=rounding / h
         )

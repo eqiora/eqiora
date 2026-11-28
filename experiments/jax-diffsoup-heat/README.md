@@ -14,6 +14,15 @@ gradient errors separately. Evaluate Model B with exactly the adapter used
 for Model A. Inspect the term records for both exports and report any term
 that requires a separate contraction or Python dispatch on the model.
 
+The finest-mesh temperature error must be within 1% of the exact peak
+temperature rise, and each sensitivity error within 2% of its own peak
+magnitude over the sampled nodes and times. Both limits use the analytic
+field. Require an observed order of at least 1.5 for each quantity on each
+refinement, allowing for pre-asymptotic error in the second-order Q1
+approximation. In the inverse problem each parameter error must shrink on
+each refinement and finish within 5% of its generating value. These are
+accuracy targets for this experiment.
+
 For the performance comparison double the number of cells per axis from 16
 while the workload fits on the selected device and host. Record mesh size,
 precision, solver and tolerances, achieved errors, CPU thread count, cold
@@ -25,3 +34,83 @@ time by warm time saved per solve and compare that break-even count with the
 actual number of solves in the parameter fit. Record a failure when the
 native CPU path cannot reach a comparable error or the comparison runs out
 of resources. Each result applies to its measured workload.
+
+## Reproduce the CPU checks
+
+Use Linux, Python 3.12 or 3.13, the repository's Rust toolchain and the
+[native SUNDIALS build prerequisites](../../crates/eqiora-backend-sundials/README.md).
+From the repository root, in an activated virtual environment, run:
+
+```sh
+python -m pip install 'maturin==1.15.0' 'diff-soup==1.2.0' 'jax==0.11.2' pytest
+maturin develop --release --features experimental-jax-diffsoup
+export JAX_PLATFORMS=cpu JAX_ENABLE_X64=1
+cd experiments/jax-diffsoup-heat
+python -m pytest -q test_adapter.py test_solver.py
+set -e
+for case in A B; do
+    python check_residual.py "$case" --cells 2
+    python check_solution.py "$case" --cells 4 8 16 --linear klu
+done
+for case in A B; do
+    python fit.py "$case" --cells 4 8 16 --linear klu
+done
+```
+
+For timings, use a fresh process per mesh and backend, for example
+`python benchmark.py B --cells 16 --linear klu`. Each sample computes a
+forward trajectory and one JVP per parameter direction. The first-call
+and median warm timings include returning both observation fields and
+their gradients to the host. The report also gives timings before that
+copy, setup time, peak process RSS and the achieved errors at each output
+time. For a single NVIDIA device, install the matching diff-soup CUDA
+extra, select the CUDA JAX platform, pin one GPU and choose `--linear cudss`.
+The GPU report includes JAX allocator statistics and samples the process's
+device memory with `nvidia-smi` every 100 ms. Short-lived peaks can fall
+between samples.
+
+## CPU results
+
+These checks used float64, JAX 0.11.2 and diff-soup 1.2.0 (JIDA and KLU).
+Temperature errors are in kelvin. Each gradient column is the maximum
+absolute error in the temperature derivative with respect to the named
+SI parameter, over the free nodes at 0.25 and 0.5 s.
+
+| Model | Cells per axis | Temperature | Conductivity gradient | Slope gradient |
+| --- | ---: | ---: | ---: | ---: |
+| A | 4 | 1.782e-3 | 1.618e-3 | — |
+| A | 8 | 4.280e-4 | 3.886e-4 | — |
+| A | 16 | 1.060e-4 | 9.623e-5 | — |
+| B | 4 | 2.214e-3 | 1.600e-3 | 8.560e-4 |
+| B | 8 | 5.318e-4 | 3.842e-4 | 2.058e-4 |
+| B | 16 | 1.317e-4 | 9.514e-5 | 5.097e-5 |
+
+On the 2×2 mesh the maximum JAX–Rust residual differences were
+`1.42e-14` (A) and `6.39e-14` (B). For the JVP compared with centered
+differences of separately edited native plans the largest differences were
+`2.08e-11` and `1.24e-11`. Both exports produced three records in the
+same format. The state, rate and source coefficient programs had 4, 3 and
+65 instructions for A and 10, 3 and 107 for B. The same adapter evaluated
+all six records with one contraction.
+
+Fitting the center temperature to the [analytic observations](models/README.md)
+on the 16×16 mesh recovered A's conductivity as 0.996556 (true 1) and B's
+conductivity and slope as 0.996087 and 0.499420 (true 1 and 0.5).
+The absolute error fell at each refinement for every parameter. The
+respective fits took 11 and 6 directional solves, starting from 70% of
+the true parameters.
+
+The residual adapter is 108 lines and the solver wrapper is 65 lines,
+including comments and blank lines. Both models use the public
+`ImplicitProblem`, `DAEStructure`, `ResidualLinearization`,
+`ResidualSparsity`, `linear.SparseTopology`, `JIDA.stock`, `SaveAt`
+and `pdesolve`, and read `Solution.ys` and `Solution.ok`. The scalar ODE
+test also uses `CheckpointAdjoint()`. These calls retain their signatures
+as used here across [1.1.0](https://pypi.org/project/diff-soup/1.1.0/)
+and [1.2.0](https://pypi.org/project/diff-soup/1.2.0/).
+The release comparison covers the Python source. The numerical results
+above use 1.2.0. In that version the forward JVP differentiates the
+trajectory with the realized step sizes and orders held fixed, including
+the [initial step](https://github.com/stmorgenstern/diff-soup/blob/bca6ae8/diff_soup/timestepping/vsvo/engines/ida/step.py#L653),
+[accepted steps](https://github.com/stmorgenstern/diff-soup/blob/bca6ae8/diff_soup/timestepping/vsvo/engines/ida/complete_step.py#L258)
+and [retries](https://github.com/stmorgenstern/diff-soup/blob/bca6ae8/diff_soup/timestepping/vsvo/engines/ida/failure.py#L285).
