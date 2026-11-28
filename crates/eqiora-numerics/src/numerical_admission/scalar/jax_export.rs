@@ -166,7 +166,7 @@ impl CommonSpatialPlan {
         )
     }
 
-    /// Evaluate the native SI coefficient for every [term][cell][quadrature point].
+    /// Evaluate native SI coefficients in term, cell and quadrature-point order.
     ///
     /// # Errors
     /// Rejects unsupported heat forms and invalid native coefficient values.
@@ -182,7 +182,7 @@ impl CommonSpatialPlan {
     }
 
     /// Native weak residual before Dirichlet elimination in full nodal order.
-    /// The State and rate are physical SI coefficients, including their trace values.
+    /// State and rate are physical SI coefficients, including their trace values.
     ///
     /// # Errors
     /// Rejects unsupported plans and invalid sample coordinates.
