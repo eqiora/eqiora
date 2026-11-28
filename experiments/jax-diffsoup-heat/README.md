@@ -121,8 +121,9 @@ Stage 0 still needs a GPU run for accuracy, memory and timing. The
 this workload currently lacks a multicore Rust timing. The GPU speed and
 break-even criteria remain open.
 
-The residual adapter is 108 lines and the solver wrapper is 65 lines,
-including comments and blank lines. Both models use the public
+Model A uses 108 lines for the residual adapter and 65 for the solver
+wrapper, including comments and blank lines. Model B adds zero lines to
+either file. Both models use the public
 `ImplicitProblem`, `DAEStructure`, `ResidualLinearization`,
 `ResidualSparsity`, `linear.SparseTopology`, `JIDA.stock`, `SaveAt`
 and `pdesolve`, and read `Solution.ys` and `Solution.ok`. The scalar ODE
