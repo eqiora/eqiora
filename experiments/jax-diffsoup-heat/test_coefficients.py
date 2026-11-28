@@ -17,6 +17,10 @@ from models.native import resolve_model
 def test_each_coefficient_operation_at_shared_quadrature_points(case, parameters):
     _, plan = resolve_model(case, cells=2, step_s=0.125, parameters=parameters)
     export = plan._experimental_jax_heat_export()
+    for name, value in parameters.items():
+        (row,) = (p for p in export["parameters"] if name in p["names"])
+        assert row["shape"] == [] and row["value"] == value
+        assert row["id"] == plan.model.parameter(name).id
     terms = export["terms"]
     assert {t["input"] for t in terms} == {"rate", "one", "state"}
     operations = {op[0] for term in terms for op in term["expr"]}

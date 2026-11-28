@@ -59,7 +59,9 @@ done
 
 For timings, use a fresh process per mesh and backend, for example
 `python benchmark.py B --cells 16 --linear klu`. Each sample computes a
-forward trajectory and one JVP per parameter direction. The first-call
+forward trajectory with each parameter JVP. The [native CPU benchmark](models/README.md#native-cpu-timing)
+reuses its forward trajectory for those JVPs. Both return the same fields.
+The first-call
 and median warm timings include returning both observation fields and
 their gradients to the host. The report also gives timings before that
 copy, setup time, peak process RSS and the achieved errors at each output

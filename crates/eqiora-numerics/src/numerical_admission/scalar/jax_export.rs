@@ -147,14 +147,17 @@ impl CommonSpatialPlan {
         let parameters = parameters
             .into_iter()
             .map(|id| {
-                let value = self
+                let literal = self
                     .admission
                     .program()
                     .typed_value(id)
-                    .and_then(|v| v.real_scalar_value())
+                    .ok_or_else(|| invalid("missing experimental heat parameter value"))?;
+                let value = literal
+                    .real_scalar_value()
                     .ok_or_else(|| invalid("experimental heat requires a scalar real parameter"))?;
                 Ok(json!({
                     "id": id.ulid().to_string(),
+                    "shape": literal.value_type().shape().extents(),
                     "unit": value.dim().exponents(),
                     "value": value.value(),
                 }))
