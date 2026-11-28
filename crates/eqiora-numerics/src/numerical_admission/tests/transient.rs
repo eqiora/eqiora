@@ -46,7 +46,7 @@ public component AffineStorage(
   state u: m on body in h1;
   initial { u = x; }
   law balance on body {
-    storage u;
+    storage 1[1] * u;
     flux -diffusivity * grad(u);
     source 0 [m / s];
   }
