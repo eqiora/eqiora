@@ -38,11 +38,31 @@ fn python_data<'py>(py: Python<'py>, value: &Value) -> PyResult<Bound<'py, PyAny
 }
 
 pub(super) fn export<'py>(plan: &PyPlan, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-    let plan = plan
+    let native = plan
         .linear_native()
         .ok_or_else(|| PyTypeError::new_err("expected a spatial Plan"))?;
-    let data = plan
+    let mut data = native
         .experimental_jax_heat_export()
         .map_err(|d| validation_error(py, &[d]))?;
+    // Source aliases belong to the Model document. A reloaded artifact may
+    // carry only the canonical IDs, which remain valid parameter selectors.
+    let model = plan.model.borrow(py);
+    let mut names = std::collections::BTreeMap::<String, Vec<&str>>::new();
+    if let Ok(document) = model.document() {
+        for (name, id) in document.aliases() {
+            names.entry(id.ulid().to_string()).or_default().push(name);
+        }
+    }
+    let parameters = data
+        .get_mut("parameters")
+        .and_then(Value::as_array_mut)
+        .ok_or_else(|| PyTypeError::new_err("missing experimental heat parameter table"))?;
+    for parameter in parameters {
+        let id = parameter
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| PyTypeError::new_err("missing experimental heat parameter ID"))?;
+        parameter["names"] = serde_json::json!(names.get(id).map_or(&[][..], Vec::as_slice));
+    }
     python_data(py, &data)
 }
