@@ -26,6 +26,7 @@ use std::{collections::BTreeMap, num::NonZeroUsize, ops::ControlFlow};
 struct HeatFixture {
     model: ModelEnvelope,
     mesh: AuthenticatedCommonMesh,
+    parameter: eqiora::Id<eqiora::kinds::Parameter>,
 }
 
 fn model(domain: &str, storage: bool, boundary: &str) -> HeatFixture {
@@ -44,8 +45,8 @@ fn model(domain: &str, storage: bool, boundary: &str) -> HeatFixture {
         r#"
 public component Heat(support body:volume(ambient_dimension=2),
     support left:boundary(parent=body), support right:boundary(parent=body),
-    support bottom:boundary(parent=body), support top:boundary(parent=body)) {{
-    parameter heating:1/s=1;
+    support bottom:boundary(parent=body), support top:boundary(parent=body),
+    parameter heating:1/s) {{
     state u:{domain} on body in h1;
     {initial}
     law heat on body {{{storage} flux -1[m^2/s]*grad(u); source {factor}*heating;}}
@@ -81,8 +82,29 @@ public component Heat(support body:volume(ambient_dimension=2),
             },
         )
     });
+    let mut bindings = bindings.to_vec();
+    let dimension = eqiora::DimExponents::from_integers([0, 0, -1, 0, 0, 0, 0]).unwrap();
+    let literal = eqiora::ValueLiteral::try_from(eqiora::DynQuantity::new(1., dimension)).unwrap();
+    let heating = eqiora::language::SourceAstFactory::value_literal(
+        &literal,
+        None,
+        eqiora::language::TextRange::default(),
+        |_| None,
+        |_| None,
+        |_| None,
+    )
+    .unwrap();
+    bindings.push(("heating", StaticBindingValue::Expression(&heating)));
     let document =
         ModelDocument::compile_selected("threaded-heat.eqi", &source, "Heat", &bindings).unwrap();
+    let parameter = document
+        .program()
+        .nodes()
+        .find_map(|node| match node {
+            eqiora::kernel::KernelNode::Parameter(p) => Some(p.id()),
+            _ => None,
+        })
+        .unwrap();
     let model = ModelEnvelope::from_program(document.program()).unwrap();
     let counts = [4, 4];
     let cells = CartesianMeshCellsV2::new(counts).unwrap();
@@ -99,7 +121,11 @@ public component Heat(support body:volume(ambient_dimension=2),
     let mesh =
         AuthenticatedCommonMesh::structured_cartesian(geometry, mesh, correspondence, production)
             .unwrap();
-    HeatFixture { model, mesh }
+    HeatFixture {
+        model,
+        mesh,
+        parameter,
+    }
 }
 
 fn resolve(
@@ -207,21 +233,11 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
             }
         );
     }
-    let parameter = model
-        .model
-        .to_program()
-        .unwrap()
-        .nodes()
-        .find_map(|node| match node {
-            eqiora::kernel::KernelNode::Parameter(p) => Some(p.id()),
-            _ => None,
-        })
-        .unwrap();
     let field = plan.fields().next().unwrap().0.erase();
     let point = plan
         .differentiate_step(
             &request,
-            &[parameter],
+            &[model.parameter],
             None,
             &[field],
             &Default::default(),
