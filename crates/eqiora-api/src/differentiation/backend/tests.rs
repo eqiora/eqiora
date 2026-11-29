@@ -48,7 +48,7 @@ fn evaluation_keeps_threaded_backend_for_primal_tangent_and_adjoint() {
         solver.as_ref(),
     )
     .unwrap();
-    let program = DifferentiableProgram::compile(
+    let program = DifferentiableProgram::compile_with_shared_backend(
         ResolvedCommonPlan::Algebraic(Box::new(plan)),
         &[document.parameter_ref("p").unwrap()],
         &[document.observable_ref("output").unwrap().erase()],

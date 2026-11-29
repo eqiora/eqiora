@@ -3,13 +3,12 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use eqiora::Diagnostic;
-use eqiora::api::DifferentiationBackend;
 use eqiora::backends::faer::FAER_SOLVER_PROVIDER;
 use eqiora::backends::rayon::{CpuThreadPool, RAYON_EXECUTION_PROVIDER};
 use eqiora::diagnostic::codes;
 use eqiora::realization::Target;
 use eqiora::solver::{
-    ExecutionProvider, REFERENCE_LINEAR_SOLVER, REFERENCE_SOLVER_PROVIDER,
+    ExecutionProvider, LinearSolverBackend, REFERENCE_LINEAR_SOLVER, REFERENCE_SOLVER_PROVIDER,
     SERIAL_EXECUTION_PROVIDER, SolverProvider,
 };
 use eqiora_numerics::{CommonSolvePolicy, ResolvedCommonPlan};
@@ -22,9 +21,9 @@ pub(crate) fn execution_backend(
     provider: SolverProvider,
     execution: ExecutionProvider,
     workers: usize,
-) -> Result<DifferentiationBackend, Diagnostic> {
+) -> Result<Arc<dyn LinearSolverBackend + Send + Sync>, Diagnostic> {
     if execution == SERIAL_EXECUTION_PROVIDER && workers == 1 {
-        return crate::execution::serial_solver(provider).map(Into::into);
+        return crate::execution::serial_solver(provider);
     }
     if execution != RAYON_EXECUTION_PROVIDER || provider != REFERENCE_SOLVER_PROVIDER {
         return Err(invalid(
@@ -48,7 +47,7 @@ pub(crate) fn execution_backend(
         Target::HostCpu { threads: workers },
         &REFERENCE_LINEAR_SOLVER,
     )?;
-    Ok(Arc::new(solver).into())
+    Ok(Arc::new(solver))
 }
 
 // The serial resolver considers both Faer and the built-in reference solver.
@@ -56,7 +55,7 @@ pub(crate) fn execution_backend(
 fn resolution_backend(
     execution: ExecutionProvider,
     workers: usize,
-) -> Result<DifferentiationBackend, Diagnostic> {
+) -> Result<Arc<dyn LinearSolverBackend + Send + Sync>, Diagnostic> {
     let provider = if execution == SERIAL_EXECUTION_PROVIDER {
         FAER_SOLVER_PROVIDER
     } else {
@@ -67,7 +66,7 @@ fn resolution_backend(
 
 pub(super) fn requested_backend(
     solve: &CommonSolvePolicy,
-) -> Result<DifferentiationBackend, Diagnostic> {
+) -> Result<Arc<dyn LinearSolverBackend + Send + Sync>, Diagnostic> {
     let (CommonSolvePolicy::Linear(linear) | CommonSolvePolicy::Newton { linear, .. }) = solve;
     let (execution, workers) = linear.execution();
     resolution_backend(execution, workers.get())
@@ -75,7 +74,7 @@ pub(super) fn requested_backend(
 
 pub(super) fn replan_backend(
     plan: &ResolvedCommonPlan,
-) -> Result<DifferentiationBackend, Diagnostic> {
+) -> Result<Arc<dyn LinearSolverBackend + Send + Sync>, Diagnostic> {
     let (execution, workers) = plan
         .linear_execution_provider()
         .unwrap_or((SERIAL_EXECUTION_PROVIDER, 1));
@@ -83,13 +82,22 @@ pub(super) fn replan_backend(
 }
 
 pub(crate) fn decode_plan(bytes: &[u8]) -> Result<ResolvedCommonPlan, Diagnostic> {
-    let artifact = ResolvedCommonPlan::decode_for_replay(bytes)?;
-    let (execution, workers) = artifact
-        .linear_execution(&[SERIAL_EXECUTION_PROVIDER, RAYON_EXECUTION_PROVIDER])?
-        .unwrap_or((SERIAL_EXECUTION_PROVIDER, NonZeroUsize::MIN));
-    let backend = resolution_backend(execution, workers.get())?;
-    let plan = artifact.resolve(backend.as_ref(), super::AVAILABLE_TIME_BACKENDS)?;
-    if execution != SERIAL_EXECUTION_PROVIDER && plan.as_spatial().is_none() {
+    let plan = ResolvedCommonPlan::from_bytes_with_execution(
+        bytes,
+        &[SERIAL_EXECUTION_PROVIDER, RAYON_EXECUTION_PROVIDER],
+        super::AVAILABLE_TIME_BACKENDS,
+        |requested| {
+            let (execution, workers) =
+                requested.unwrap_or((SERIAL_EXECUTION_PROVIDER, NonZeroUsize::MIN));
+            resolution_backend(execution, workers.get())
+                .map(|backend| backend as Arc<dyn LinearSolverBackend>)
+        },
+    )?;
+    if plan.as_spatial().is_none()
+        && plan
+            .linear_execution_provider()
+            .is_some_and(|(execution, _)| execution != SERIAL_EXECUTION_PROVIDER)
+    {
         return Err(invalid(
             "Python Run supports threaded execution only for fixed scalar spatial Q1 backward Euler",
         ));

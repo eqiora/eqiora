@@ -30,7 +30,7 @@ impl DifferentiableProgram {
         outputs: &[ModelEntityRef],
         quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
         initial: Option<CommonInitialState<'static>>,
-        backend: impl Into<DifferentiationBackend>,
+        backend: &'static dyn LinearSolverBackend,
     ) -> Result<Self, Vec<Diagnostic>> {
         Self::compile_context(
             Context::Stationary {
@@ -40,7 +40,31 @@ impl DifferentiableProgram {
             inputs,
             outputs,
             quadratures,
-            backend.into(),
+            DifferentiationBackend::Static(backend),
+        )
+    }
+
+    /// Compile a stationary Plan with a solver retained by the Program and its evaluations.
+    ///
+    /// # Errors
+    /// Uses the same selection, state and acceptance checks as [`Self::compile`].
+    pub fn compile_with_shared_backend(
+        plan: ResolvedCommonPlan,
+        inputs: &[ModelEntityRef<Id<kinds::Parameter>>],
+        outputs: &[ModelEntityRef],
+        quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
+        initial: Option<CommonInitialState<'static>>,
+        backend: Arc<dyn LinearSolverBackend + Send + Sync>,
+    ) -> Result<Self, Vec<Diagnostic>> {
+        Self::compile_context(
+            Context::Stationary {
+                plan: std::borrow::Cow::Owned(plan),
+                initial,
+            },
+            inputs,
+            outputs,
+            quadratures,
+            DifferentiationBackend::Shared(backend),
         )
     }
 
@@ -56,14 +80,34 @@ impl DifferentiableProgram {
         inputs: &[ModelEntityRef<Id<kinds::Parameter>>],
         outputs: &[ModelEntityRef],
         quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
-        backend: impl Into<DifferentiationBackend>,
+        backend: &'static dyn LinearSolverBackend,
     ) -> Result<Self, Vec<Diagnostic>> {
         Self::compile_context(
             Context::Run(std::borrow::Cow::Owned(request)),
             inputs,
             outputs,
             quadratures,
-            backend.into(),
+            DifferentiationBackend::Static(backend),
+        )
+    }
+
+    /// Compile a trajectory with a solver retained by the Program and its evaluations.
+    ///
+    /// # Errors
+    /// Uses the same selection, state and acceptance checks as [`Self::compile_run`].
+    pub fn compile_run_with_shared_backend(
+        request: crate::RunRequest,
+        inputs: &[ModelEntityRef<Id<kinds::Parameter>>],
+        outputs: &[ModelEntityRef],
+        quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
+        backend: Arc<dyn LinearSolverBackend + Send + Sync>,
+    ) -> Result<Self, Vec<Diagnostic>> {
+        Self::compile_context(
+            Context::Run(std::borrow::Cow::Owned(request)),
+            inputs,
+            outputs,
+            quadratures,
+            DifferentiationBackend::Shared(backend),
         )
     }
 

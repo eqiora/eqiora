@@ -18,7 +18,7 @@ use eqiora_solver::{LinearSolveRequest, LinearSolverBackend, SolverPlan};
 use crate::ModelDocument;
 
 mod backend;
-pub use backend::DifferentiationBackend;
+use backend::DifferentiationBackend;
 pub(crate) mod context;
 use context::Context;
 mod evidence;
