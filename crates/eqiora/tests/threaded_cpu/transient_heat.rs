@@ -1,13 +1,34 @@
 //! A manufactured uniform heat field exercises the ordinary threaded solve and its sensitivity.
-use super::*;
+use eqiora::{
+    Diagnostic, Entity,
+    api::ModelDocument,
+    artifact::{
+        CartesianMeshCellsV2, GeometryMeshCorrespondenceEnvelopeV1,
+        MeshProductionLineageEnvelopeV1, ModelEnvelope,
+    },
+    compiler::StaticBindingValue,
+    geometry::GeometryGraph,
+    realization::Target,
+    solver::{
+        LinearSolveRequest, LinearSolver, LinearSolverBackend, PreconditionerPolicy,
+        REFERENCE_LINEAR_SOLVER, REFERENCE_SOLVER_PROVIDER, ReductionPolicy,
+        SERIAL_EXECUTION_PROVIDER, SolverPlan,
+    },
+};
 use eqiora_backend_rayon::{CpuThreadPool, RAYON_EXECUTION_PROVIDER};
+use eqiora_numerics::{
+    AuthenticatedCommonMesh, CommonExecutionTopology, CommonLinearRequest, CommonResult,
+    CommonSolvePolicy, CommonSpatialPolicy, CommonTemporalPolicy, CommonTrajectory,
+    CommonTransientRunRequest, ResolvedCommonPlan,
+};
+use std::{collections::BTreeMap, num::NonZeroUsize, ops::ControlFlow};
 
-fn model(
-    geometry: &CanonicalGeometryV1,
-    domain: &str,
-    storage: bool,
-    boundary: &str,
-) -> ModelEnvelope {
+struct HeatFixture {
+    model: ModelEnvelope,
+    mesh: AuthenticatedCommonMesh,
+}
+
+fn model(domain: &str, storage: bool, boundary: &str) -> HeatFixture {
     let factor = if domain == "complex<1>" {
         "math.complex(1,0)"
     } else {
@@ -23,8 +44,8 @@ fn model(
         r#"
 public component Heat(support body:volume(ambient_dimension=2),
     support left:boundary(parent=body), support right:boundary(parent=body),
-    support bottom:boundary(parent=body), support top:boundary(parent=body),
-    parameter heating:1/s) {{
+    support bottom:boundary(parent=body), support top:boundary(parent=body)) {{
+    parameter heating:1/s=1;
     state u:{domain} on body in h1;
     {initial}
     law heat on body {{{storage} flux -1[m^2/s]*grad(u); source {factor}*heating;}}
@@ -34,49 +55,75 @@ public component Heat(support body:volume(ambient_dimension=2),
     relation t on top {{trace(u)={factor}*({boundary});}}
 }}"#
     );
-    let body = geometry.entity_set("region").unwrap();
-    let supports = ["body", "left", "right", "bottom", "top"].map(|n| {
-        if n == "body" {
-            (n, body, None)
-        } else {
-            (n, geometry.entity_set(n).unwrap(), Some(("body", body)))
-        }
+    let graph = GeometryGraph::new();
+    let square = graph.rectangle([0., 1.], [0., 1.]).unwrap();
+    let edges = square.boundaries();
+    let geometry = graph
+        .build(
+            &square,
+            &BTreeMap::from([
+                ("body".into(), vec![square.region().into()]),
+                ("left".into(), vec![edges[0].into()]),
+                ("right".into(), vec![edges[1].into()]),
+                ("bottom".into(), vec![edges[2].into()]),
+                ("top".into(), vec![edges[3].into()]),
+            ]),
+        )
+        .unwrap();
+    let body = geometry.entity_set("body").unwrap();
+    let bindings = ["body", "left", "right", "bottom", "top"].map(|name| {
+        (
+            name,
+            StaticBindingValue::GeometrySupport {
+                geometry: &geometry,
+                selection: geometry.entity_set(name).unwrap(),
+                parent: (name != "body").then_some(body),
+            },
+        )
     });
-    compile_model(
-        "threaded-heat.eqi",
-        &source,
-        geometry,
-        "Heat",
-        &supports,
-        &[(
-            "heating",
-            DynQuantity::new(
-                1.,
-                DimExponents::from_integers([0, 0, -1, 0, 0, 0, 0]).unwrap(),
-            ),
-        )],
+    let document =
+        ModelDocument::compile_selected("threaded-heat.eqi", &source, "Heat", &bindings).unwrap();
+    let model = ModelEnvelope::from_program(document.program()).unwrap();
+    let counts = [4, 4];
+    let cells = CartesianMeshCellsV2::new(counts).unwrap();
+    let (mesh, correspondence) =
+        GeometryMeshCorrespondenceEnvelopeV1::from_planar_rectangle_v2_cartesian(&geometry, counts)
+            .unwrap();
+    let production = MeshProductionLineageEnvelopeV1::from_structured_cartesian_v2_resources(
+        &cells,
+        &geometry,
+        &mesh,
+        &correspondence,
     )
+    .unwrap();
+    let mesh =
+        AuthenticatedCommonMesh::structured_cartesian(geometry, mesh, correspondence, production)
+            .unwrap();
+    HeatFixture { model, mesh }
 }
 
 fn resolve(
-    model: &ModelEnvelope,
-    geometry: &CanonicalGeometryV1,
+    fixture: &HeatFixture,
     workers: Option<NonZeroUsize>,
     temporal: bool,
     backend: &dyn LinearSolverBackend,
 ) -> Result<ResolvedCommonPlan, Diagnostic> {
-    let mut linear = exact_reference_linear(
+    let solver = SolverPlan::new(
         LinearSolver::BiConjugateGradientStabilized,
         1e-11,
         1e-13,
         NonZeroUsize::new(1000).unwrap(),
-    );
+    )
+    .unwrap()
+    .with_preconditioner(PreconditionerPolicy::Identity)
+    .with_reduction(ReductionPolicy::Reproducible);
+    let mut linear = CommonLinearRequest::exact(solver, REFERENCE_SOLVER_PROVIDER).unwrap();
     if let Some(workers) = workers {
         linear = linear.with_execution(RAYON_EXECUTION_PROVIDER, workers);
     }
     ResolvedCommonPlan::resolve(
-        model,
-        cartesian_rectangle_resources(geometry, [4, 4]),
+        &fixture.model,
+        fixture.mesh.clone(),
         CommonSpatialPolicy::Q1,
         CommonSolvePolicy::Linear(linear),
         None,
@@ -89,8 +136,7 @@ fn resolve(
 
 #[test]
 fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
-    let geometry = rectangle();
-    let model = model(&geometry, "1", true, "heating*time()");
+    let model = model("1", true, "heating*time()");
     let workers = NonZeroUsize::new(2).unwrap();
     let pool = CpuThreadPool::new(workers).unwrap();
     let backend = pool
@@ -99,8 +145,8 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
             &REFERENCE_LINEAR_SOLVER,
         )
         .unwrap();
-    let resolved = resolve(&model, &geometry, Some(workers), true, &backend).unwrap();
-    assert!(resolve(&model, &geometry, NonZeroUsize::new(3), true, &backend).is_err());
+    let resolved = resolve(&model, Some(workers), true, &backend).unwrap();
+    assert!(resolve(&model, NonZeroUsize::new(3), true, &backend).is_err());
     let bytes = resolved.to_bytes().unwrap();
     let replay = ResolvedCommonPlan::decode_for_replay(&bytes).unwrap();
     assert!(
@@ -129,45 +175,47 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
     assert_eq!(replayed, resolved);
     let plan = replayed.as_spatial().unwrap();
     let initial = plan.initial_state(Some(0.), Vec::new()).unwrap();
-    let step = plan.advance_scalar(&initial, &backend).unwrap();
-    let execution = step.execution.as_ref().unwrap();
-    let crate::common_result::evidence::CommonSolveHistory::Linear(solve) = &execution.solve else {
-        panic!("expected a linear heat step");
+    let request =
+        CommonTransientRunRequest::from_steps(replayed.clone(), initial, 1, vec![1]).unwrap();
+    let ControlFlow::Continue(states) = request
+        .advance_accepted_actions(&backend, |_, _| false)
+        .unwrap()
+    else {
+        panic!("expected a complete run")
     };
+    assert!(
+        states[0]
+            .1
+            .state()
+            .spatial_values()
+            .unwrap()
+            .iter()
+            .all(|&u| (u - 0.125).abs() < 1e-9)
+    );
+    let trajectory = CommonTrajectory::accept_spatial_transient(request.clone(), states).unwrap();
+    let artifact = trajectory.to_bytes().unwrap();
+    assert_eq!(
+        CommonTrajectory::from_bytes(&artifact, &replayed).unwrap(),
+        trajectory
+    );
+    let result = CommonResult::accept_trajectory(0., trajectory).unwrap();
+    let solve = result.solve_evidence(Some(0), None).unwrap();
     for evidence in [solve.execution(), solve.verification()] {
         assert_eq!(evidence.adapter(), RAYON_EXECUTION_PROVIDER.id().as_str());
         assert_eq!(
             evidence.topology(),
-            crate::CommonExecutionTopology::Host { workers: 2 }
+            CommonExecutionTopology::Host {
+                workers: workers.get()
+            }
         );
     }
-    // The uniform heating raises every physical coefficient by 0.125 m.
-    for (u, expected) in step
-        .state()
-        .spatial_values()
+    let parameter = model
+        .model
+        .to_program()
         .unwrap()
-        .iter()
-        .zip(initial.spatial_values().unwrap())
-    {
-        assert!((u - expected - 0.125).abs() < 1e-9);
-    }
-
-    let request =
-        CommonTransientRunRequest::from_steps(replayed.clone(), initial, 1, vec![1]).unwrap();
-    let trajectory =
-        crate::CommonTrajectory::accept_spatial_transient(request.clone(), vec![(1, step)])
-            .unwrap();
-    let artifact = trajectory.to_bytes().unwrap();
-    assert_eq!(
-        crate::CommonTrajectory::from_bytes(&artifact, &replayed).unwrap(),
-        trajectory
-    );
-    let parameter = plan
-        .admission
-        .program()
         .nodes()
         .find_map(|node| match node {
-            eqiora_schema::kernel::KernelNode::Parameter(p) => Some(p.id()),
+            eqiora::kernel::KernelNode::Parameter(p) => Some(p.id()),
             _ => None,
         })
         .unwrap();
@@ -185,14 +233,14 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
     let tangent = point.linearization();
     let relation = tangent.relation();
     let accepted =
-        eqiora_differentiation::AcceptedLinearization::new_with_canonical_state_jacobian(
+        eqiora::differentiation::AcceptedLinearization::new_with_canonical_state_jacobian(
             relation,
             relation.state_jacobian(),
             tangent.state_scalar_domain(),
             tangent.acceptance(),
         )
         .unwrap();
-    let jvp = eqiora_differentiation::forward_sensitivity(
+    let jvp = eqiora::differentiation::forward_sensitivity(
         &accepted,
         &[1.],
         replayed.operator_properties().unwrap(),
@@ -203,14 +251,13 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
     for report in [jvp.report().execution(), jvp.report().verification()] {
         assert_eq!(
             report,
-            eqiora_solver::ExecutionReport::host(RAYON_EXECUTION_PROVIDER.id(), workers)
+            eqiora::solver::ExecutionReport::host(RAYON_EXECUTION_PROVIDER.id(), workers)
         );
     }
 }
 
 #[test]
 fn threaded_run_replay_keeps_workers_and_excludes_steady_and_complex_plans() {
-    let geometry = rectangle();
     let workers = NonZeroUsize::new(2).unwrap();
     let pool = CpuThreadPool::new(workers).unwrap();
     let backend = pool
@@ -220,17 +267,16 @@ fn threaded_run_replay_keeps_workers_and_excludes_steady_and_complex_plans() {
         )
         .unwrap();
     for (domain, transient) in [("1", false), ("complex<1>", true)] {
-        let model = model(&geometry, domain, transient, "0");
-        resolve(&model, &geometry, None, transient, &REFERENCE_LINEAR_SOLVER).unwrap();
-        let diagnostic =
-            resolve(&model, &geometry, Some(workers), transient, &backend).unwrap_err();
+        let model = model(domain, transient, "0");
+        resolve(&model, None, transient, &REFERENCE_LINEAR_SOLVER).unwrap();
+        let diagnostic = resolve(&model, Some(workers), transient, &backend).unwrap_err();
         assert!(
             diagnostic.message().contains("placement is unsupported"),
             "{diagnostic}"
         );
     }
-    let autonomous = model(&geometry, "1", true, "0");
-    let plan = resolve(&autonomous, &geometry, Some(workers), true, &backend).unwrap();
+    let autonomous = model("1", true, "0");
+    let plan = resolve(&autonomous, Some(workers), true, &backend).unwrap();
     let scheduled = plan.for_run(2, vec![2], &backend).unwrap();
     assert_eq!(
         scheduled.linear_execution_provider(),
