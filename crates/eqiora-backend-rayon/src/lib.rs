@@ -7,7 +7,7 @@
 
 use std::fmt;
 use std::num::NonZeroUsize;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use eqiora_assembly::{
     AssemblyAccumulator, AssemblyBackend, AssemblyPlan, AssemblyResult, AssemblyWork,
@@ -52,9 +52,10 @@ pub const RAYON_EXECUTION_PROVIDER: ExecutionProvider = ExecutionProvider::new(
 /// not depend on the batch length.
 pub const ORDERED_ASSEMBLY_BATCH_LENGTH: usize = 256;
 
-/// One run-owned bounded host thread pool.
+/// One run-owned bounded host thread pool. Clones share its workers.
+#[derive(Clone)]
 pub struct CpuThreadPool {
-    pool: ThreadPool,
+    pool: Arc<ThreadPool>,
     workers: NonZeroUsize,
 }
 
@@ -100,7 +101,10 @@ impl CpuThreadPool {
                     workers
                 ))
             })?;
-        Ok(Self { pool, workers })
+        Ok(Self {
+            pool: Arc::new(pool),
+            workers,
+        })
     }
 
     /// Exact number of worker threads owned by this pool.
@@ -116,18 +120,19 @@ impl CpuThreadPool {
     }
 
     /// Compose this exact pool with one resolved host target and solver.
+    /// The returned solver keeps the workers alive.
     ///
     /// # Errors
     /// Returns `EQ0807` unless the resolved target requests exactly the worker
     /// count owned by this pool. A pool is not silently widened or narrowed.
     pub fn solver<'a>(
-        &'a self,
+        &self,
         target: Target,
         backend: &'a dyn LinearSolverBackend,
     ) -> Result<ThreadedLinearSolver<'a>, Diagnostic> {
         self.require_target(target)?;
         let solver = ThreadedLinearSolver {
-            pool: self,
+            pool: self.clone(),
             backend,
         };
         solver.supported_capabilities()?;
@@ -221,9 +226,9 @@ impl AssemblyBackend<f64> for RayonAssemblyBackend<'_> {
 }
 
 /// Solver decorator that changes operator placement but not solver policy.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct ThreadedLinearSolver<'a> {
-    pool: &'a CpuThreadPool,
+    pool: CpuThreadPool,
     backend: &'a dyn LinearSolverBackend,
 }
 
@@ -298,7 +303,7 @@ impl LinearSolverBackend for ThreadedLinearSolver<'_> {
     }
 
     fn default_execution(&self) -> ExecutionReport {
-        RayonLinearExecution { pool: self.pool }.report()
+        RayonLinearExecution { pool: &self.pool }.report()
     }
 
     fn provider(&self) -> SolverProvider {
@@ -327,7 +332,7 @@ impl LinearSolverBackend for ThreadedLinearSolver<'_> {
             problem.scalar_type(),
             problem.properties(),
         )?;
-        let execution = RayonLinearExecution { pool: self.pool };
+        let execution = RayonLinearExecution { pool: &self.pool };
         self.backend.solve_with_execution(problem, plan, &execution)
     }
 }

@@ -372,6 +372,14 @@ impl ResolvedCommonPlan {
         linear_backend: &dyn LinearSolverBackend,
         time_backend: &[TimeBackendCapabilities],
     ) -> Result<Self, Diagnostic> {
+        Self::decode_for_replay(bytes)?.resolve(linear_backend, time_backend)
+    }
+
+    /// Read a bounded Plan artifact to select the caller's execution resources before replay.
+    ///
+    /// # Errors
+    /// Returns a diagnostic for oversized or malformed input or an unsupported header.
+    pub fn decode_for_replay(bytes: &[u8]) -> Result<CommonPlanReplay<'_>, Diagnostic> {
         if bytes.len() > MAX_BYTES {
             return Err(invalid(format!(
                 "resolved common Plan has {} bytes, exceeding the {MAX_BYTES} byte limit",
@@ -381,12 +389,52 @@ impl ResolvedCommonPlan {
         let wire: WireResolvedCommonPlan = serde_json::from_slice(bytes)
             .map_err(|error| invalid(format!("invalid resolved common Plan JSON: {error}")))?;
         wire.validate_header()?;
-        let mut resolved = wire.resolve(linear_backend, time_backend)?;
-        if let Some(context) = &wire.run_planning {
+        Ok(CommonPlanReplay { bytes, wire })
+    }
+}
+
+/// Parsed Plan artifact awaiting resolution against the caller's actual providers.
+pub struct CommonPlanReplay<'a> {
+    bytes: &'a [u8],
+    wire: WireResolvedCommonPlan,
+}
+
+impl CommonPlanReplay<'_> {
+    /// Match the recorded execution release and worker count to a known host provider.
+    /// The caller can use these requested resources to construct a run-owned pool.
+    ///
+    /// # Errors
+    /// Rejects an unavailable release or invalid worker count.
+    pub fn linear_execution(
+        &self,
+        available: &[ExecutionProvider],
+    ) -> Result<Option<(ExecutionProvider, NonZeroUsize)>, Diagnostic> {
+        self.wire
+            .solve
+            .as_ref()
+            .map(|solve| match solve {
+                WireSolve::Linear { linear } | WireSolve::Newton { linear, .. } => {
+                    linear.execution_request(available)
+                }
+            })
+            .transpose()
+    }
+
+    /// Replay the complete numerical request and verify its canonical artifact.
+    ///
+    /// # Errors
+    /// Returns a diagnostic for an incompatible backend, mismatched identity or noncanonical bytes.
+    pub fn resolve(
+        self,
+        linear_backend: &dyn LinearSolverBackend,
+        time_backend: &[TimeBackendCapabilities],
+    ) -> Result<ResolvedCommonPlan, Diagnostic> {
+        let mut resolved = self.wire.resolve(linear_backend, time_backend)?;
+        if let Some(context) = &self.wire.run_planning {
             resolved =
                 resolved.for_run(context.steps, context.output_steps.clone(), linear_backend)?;
         }
-        if resolved.to_bytes()? != bytes {
+        if resolved.to_bytes()? != self.bytes {
             return Err(invalid(
                 "resolved common Plan bytes are not the canonical encoding of their content",
             ));

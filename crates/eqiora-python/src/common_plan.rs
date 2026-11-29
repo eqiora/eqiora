@@ -62,6 +62,8 @@ mod scaling;
 use scaling::{PyIncompressibleScales, PyIncompressibleScaling, PyIncompressibleScalingReceipt2d};
 mod resolved_solve;
 use resolved_solve::{PyResolvedLinear, PyResolvedNewton, solve_handles_from_native};
+mod host_backend;
+pub(crate) use host_backend::execution_backend;
 mod resolved_execution;
 use resolved_execution::PyResolvedExecution;
 
@@ -303,9 +305,11 @@ impl PyPlan {
     /// controls. Execution never reranks; changed work requires explicit replanning.
     #[pyo3(signature = (*, steps, output_steps))]
     fn for_run(&self, py: Python<'_>, steps: usize, output_steps: Vec<usize>) -> PyResult<Self> {
+        let backend = host_backend::replan_backend(&self.native)
+            .map_err(|diagnostic| validation_error(py, &[diagnostic]))?;
         let native = self
             .native
-            .for_run(steps, output_steps, &FaerLinearSolver)
+            .for_run(steps, output_steps, backend.as_ref())
             .map_err(|diagnostic| validation_error(py, &[diagnostic]))?;
         let plan = Self::from_native_artifact(py, native)?;
         match &self.source_model {
@@ -361,7 +365,7 @@ impl PyPlan {
     /// Decode and independently resolve one exact self-contained Plan.
     #[staticmethod]
     fn from_bytes(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
-        ResolvedCommonPlan::from_bytes(data, &FaerLinearSolver, AVAILABLE_TIME_BACKENDS)
+        host_backend::decode_plan(data)
             .map_err(|diagnostic| validation_error(py, &[diagnostic]))
             .and_then(|native| Self::from_native_artifact(py, native))
     }
@@ -384,7 +388,7 @@ impl PyPlan {
         let native = py
             .detach(move || {
                 let bytes = model_io::read_artifact_bytes(&path, PLAN_FILE_SPEC)?;
-                ResolvedCommonPlan::from_bytes(&bytes, &FaerLinearSolver, AVAILABLE_TIME_BACKENDS)
+                host_backend::decode_plan(&bytes)
             })
             .map_err(|diagnostic| compatibility_error(py, &[diagnostic]))?;
         Self::from_native_artifact(py, native)
@@ -703,7 +707,7 @@ impl PyPlan {
     }
     #[getter]
     fn execution(&self, py: Python<'_>) -> PyResult<Py<PyResolvedExecution>> {
-        Py::new(py, PyResolvedExecution)
+        Py::new(py, PyResolvedExecution::from_plan(&self.native))
     }
     fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
         other

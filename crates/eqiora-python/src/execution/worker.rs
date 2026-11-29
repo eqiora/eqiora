@@ -73,15 +73,21 @@ pub(crate) fn resolved_linear_backend(
     provider: SolverProvider,
 ) -> Result<&'static dyn LinearSolverBackend, Vec<Diagnostic>> {
     let _setup = setup_phase("backend_resolution").entered();
+    serial_solver(provider).map_err(|diagnostic| vec![diagnostic])
+}
+
+pub(crate) fn serial_solver(
+    provider: SolverProvider,
+) -> Result<&'static dyn LinearSolverBackend, Diagnostic> {
     if provider == FAER_SOLVER_PROVIDER {
         Ok(&FaerLinearSolver)
     } else if provider == REFERENCE_SOLVER_PROVIDER {
         Ok(&REFERENCE_LINEAR_SOLVER)
     } else {
-        Err(vec![Diagnostic::error(
+        Err(Diagnostic::error(
             codes::INVALID_REALIZATION,
             "execution rejected a solver provider outside the resolved common Plan",
-        )])
+        ))
     }
 }
 
@@ -143,12 +149,19 @@ fn execute_job(
         }
         NativeRunJob::Transient(request) => {
             let started = Instant::now();
-            let backend = resolved_linear_backend(
-                request
-                    .plan()
+            let backend = {
+                let _setup = setup_phase("backend_resolution").entered();
+                let plan = request.plan();
+                let solver = plan
                     .linear_solver_provider()
-                    .expect("transient linear solver"),
-            )?;
+                    .expect("spatial transient Run owns a linear solver");
+                let (execution, workers) = plan
+                    .linear_execution_provider()
+                    .expect("spatial transient Run owns a linear execution policy");
+                crate::common_plan::execution_backend(solver, execution, workers)
+                    .map_err(|diagnostic| vec![diagnostic])?
+            };
+            let backend = backend.as_ref();
             let _solve = solve_phase(1).entered();
             if request.plan().ode_temporal().is_some() {
                 let trajectory = request

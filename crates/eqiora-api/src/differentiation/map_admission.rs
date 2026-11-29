@@ -5,11 +5,9 @@ use eqiora_solver::{ExecutionReport, SolveReport};
 
 impl DifferentiableProgram {
     pub(crate) fn validate_map_execution(&self) -> Result<(), Diagnostic> {
-        self.default
-            .native
-            .points()
-            .iter()
-            .try_for_each(|point| validate_host_execution(point, self.backend.default_execution()))
+        self.default.native.points().iter().try_for_each(|point| {
+            validate_host_execution(point, self.default.backend.as_ref().default_execution())
+        })
     }
 
     pub(crate) fn map_binding_metadata_bytes(&self) -> Result<usize, Diagnostic> {
@@ -30,7 +28,7 @@ impl DifferentiableProgram {
         mut member: DifferentiableEvaluation,
     ) -> Result<DifferentiableEvaluation, Diagnostic> {
         for point in member.native.points() {
-            validate_host_execution(point, self.backend.default_execution())?;
+            validate_host_execution(point, self.default.backend.as_ref().default_execution())?;
         }
         member.native = member
             .native
