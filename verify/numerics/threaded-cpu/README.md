@@ -98,7 +98,15 @@ with `cost.execution-overhead-unmodeled` in the automatic decision trace.
 Nonserial numeric-payload caps reject as unproved even with one worker: the
 serial reduction-buffer bound is not a Rayon memory bound. Unknown costs retain
 deterministic admitted preferences, not a measured speed or memory optimum.
-These are Rust host-execution claims, not a new Python placement interface.
+The algebraic placement checks exercise the Rust interface.
+
+For real scalar heat on a fixed 2D Cartesian Q1 mesh, the reference BiCGSTAB
+solver and its residual verifier use two Rayon workers for a backward-Euler
+step and its parameter derivative. With uniform heating `p`, zero initial
+temperature and boundary temperature `p*t`, the exact field is `p*t` and
+its derivative with respect to `p` is `t`. At `t=0.125` the test checks both
+at every node, then reopens the saved trajectory. Replanning and replay
+require the recorded worker count. Element assembly uses the serial backend.
 
 The execution receipt is an in-memory host contract, not a graph artifact or
 general scheduler. This is a replicated, host-local `f64`
