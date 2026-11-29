@@ -10,6 +10,7 @@ capabilities = [
   "ordered-parallel-tpfa-cell-facet-assembly-2d-3d",
   "multi-target-local-packet",
   "separate-assembly-placement-evidence",
+  "fixed-cartesian-q1-backward-euler-parameter-derivative",
   "partitioned-row-operator",
   "fixed-order-parallel-inner-product",
   "reproducible-worker-independent-result",
@@ -37,11 +38,11 @@ capabilities = [
 ]
 
 [problem]
-model = "canonical one-, two-, and three-dimensional Poisson; two exact real symmetric 2x2 CSR systems"
+model = "canonical one-, two-, and three-dimensional Poisson; two exact real symmetric 2x2 CSR systems; uniform transient scalar heat"
 method = "continuous P1/Q1 Galerkin FEM and orthogonal cell-centered TPFA"
 scalar = "f64 assembly; real/complex binary64 linear solves"
 layout = "replicated"
-workers = "one and four"
+workers = "one, two and four"
 
 [complex_solver]
 properties = "General, ComplexSymmetric, Hermitian, HermitianPositiveDefinite"
