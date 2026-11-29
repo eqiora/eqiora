@@ -380,6 +380,16 @@ Eqiora output.
 **What passing shows.** It supports Stage 1 only. It does not show coverage
 of FSI, events or distributed execution.
 
+**Experiment outcome (2026-11-29).** Both Q1 heat models passed the CPU
+and single-NVIDIA-GPU solution, gradient and parameter-recovery checks
+with the same adapter. The CPU batch check also passed. The current native
+heat plan supports serial execution. At the measured mesh size, the
+estimated GPU startup cost relative to serial Rust pays back within the
+one-parameter fit and exceeds the length of the two-parameter fit. The
+largest-mesh comparison with native CPU threads remains open. Keep Stage 1
+pending a maintainer decision on the gradient and batching evidence.
+[Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
+
 ### Stage 1 and later
 
 Each capability row is backed by a registered case under `verify/`, with
