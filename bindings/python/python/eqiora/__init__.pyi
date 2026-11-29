@@ -1334,6 +1334,10 @@ class ConvergenceReason:
 class LinearSolveSummary:
     """Linear-solve convergence report.
 
+    For a host solve, ``workers`` and ``verification_workers`` give the
+    worker counts recorded by the solver and its true-residual check.
+    Each count is ``None`` for a non-host placement.
+
     Authority: ``crates/eqiora-python/src/realization.rs::PyLinearSolveSummary``.
     """
 
