@@ -829,7 +829,6 @@ mod native;
 pub(crate) use linear_policy::{NativeLinearPolicy, ProfileCheckedBackend};
 mod observation;
 pub(crate) mod plan_artifact;
-pub use plan_artifact::CommonPlanReplay;
 mod resolve;
 mod resolved;
 mod scalar;

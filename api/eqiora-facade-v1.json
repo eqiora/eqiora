@@ -110,7 +110,6 @@
         { "name": "DifferentiableProgramIdentity", "from": "eqiora_api::DifferentiableProgramIdentity" },
         { "name": "RecordedDifferentiableEvaluation", "from": "eqiora_api::RecordedDifferentiableEvaluation" },
         { "name": "DifferentiableCotangent", "from": "eqiora_api::DifferentiableCotangent" },
-        { "name": "DifferentiationBackend", "from": "eqiora_api::DifferentiationBackend" },
         { "name": "DifferentiationEvidence", "from": "eqiora_api::DifferentiationEvidence" },
         { "name": "DifferentiationMode", "from": "eqiora_api::DifferentiationMode" },
         { "name": "DifferentiationStepEvidence", "from": "eqiora_api::DifferentiationStepEvidence" },

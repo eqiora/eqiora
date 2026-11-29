@@ -174,17 +174,14 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
     let resolved = resolve(&model, Some(workers), true, &backend).unwrap();
     assert!(resolve(&model, NonZeroUsize::new(3), true, &backend).is_err());
     let bytes = resolved.to_bytes().unwrap();
-    let replay = ResolvedCommonPlan::decode_for_replay(&bytes).unwrap();
     assert!(
-        replay
-            .linear_execution(&[SERIAL_EXECUTION_PROVIDER])
-            .is_err()
-    );
-    assert_eq!(
-        replay
-            .linear_execution(&[RAYON_EXECUTION_PROVIDER])
-            .unwrap(),
-        Some((RAYON_EXECUTION_PROVIDER, workers))
+        ResolvedCommonPlan::from_bytes_with_execution(
+            &bytes,
+            &[SERIAL_EXECUTION_PROVIDER],
+            &[],
+            |_| { panic!("the recorded Rayon provider is unavailable") }
+        )
+        .is_err()
     );
     assert!(ResolvedCommonPlan::from_bytes(&bytes, &REFERENCE_LINEAR_SOLVER, &[]).is_err());
     let wrong_pool = CpuThreadPool::new(NonZeroUsize::MIN).unwrap();
@@ -197,7 +194,16 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
         )
         .unwrap();
     assert!(ResolvedCommonPlan::from_bytes(&bytes, &wrong_backend, &[]).is_err());
-    let replayed = replay.resolve(&backend, &[]).unwrap();
+    let replayed = ResolvedCommonPlan::from_bytes_with_execution(
+        &bytes,
+        &[RAYON_EXECUTION_PROVIDER],
+        &[],
+        |request| {
+            assert_eq!(request, Some((RAYON_EXECUTION_PROVIDER, workers)));
+            Ok(std::sync::Arc::new(backend.clone()))
+        },
+    )
+    .unwrap();
     assert_eq!(replayed, resolved);
     let plan = replayed.as_spatial().unwrap();
     let initial = plan.initial_state(Some(0.), Vec::new()).unwrap();

@@ -121,7 +121,7 @@ pub(super) fn resolve(
     let native = CommonEigenPlan::resolve(
         model_ref.artifact(),
         policy.native,
-        backend,
+        backend.as_ref(),
         model_ref
             .authored_formulation_projection()
             .map_err(|d| validation_error(py, &[d]))?,

@@ -152,14 +152,14 @@ pub(crate) fn compile_differentiable(
         };
         let value = py
             .detach(move || match request {
-                Some(request) => DifferentiableProgram::compile_run(
+                Some(request) => DifferentiableProgram::compile_run_with_shared_backend(
                     request.into(),
                     &selected,
                     &selected_outputs,
                     quadratures,
                     backend,
                 ),
-                None => DifferentiableProgram::compile(
+                None => DifferentiableProgram::compile_with_shared_backend(
                     native_plan,
                     &selected,
                     &selected_outputs,
