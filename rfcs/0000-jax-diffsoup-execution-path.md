@@ -387,8 +387,10 @@ heat plan supports serial execution. At the measured mesh size, the
 estimated GPU startup cost relative to serial Rust pays back within the
 one-parameter fit and exceeds the length of the two-parameter fit. The
 maintainer chose to implement native CPU threading first. Before deciding on
-Stage 1, compare that implementation with the GPU at matched accuracy on
-the largest measured common mesh and recompute startup payback for both fits.
+Stage 1, compare that implementation with the GPU at matched accuracy and
+recompute startup payback for both fits. If the sweep stops before the
+device-fit limit, report the largest common measurement and leave the
+largest-mesh speed criterion open.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
