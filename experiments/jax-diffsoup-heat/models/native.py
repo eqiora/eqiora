@@ -5,9 +5,16 @@ import eqiora
 
 
 def resolve_model(
-    case: str, cells: int, step_s: float, parameters: dict[str, float] | None = None
+    case: str,
+    cells: int,
+    step_s: float,
+    parameters: dict[str, float] | None = None,
+    *,
+    workers: int | None = None,
 ):
-    """Return the compiled model and the native fixed-step plan."""
+    """Return the compiled model and fixed-step plan with the requested linear-solve workers."""
+    if workers is not None and (type(workers) is not int or workers < 1):
+        raise ValueError("workers must be a positive integer")
     path, entry = {"A": ("model_a.eqi", "HeatA"), "B": ("model_b.eqi", "HeatB")}[case]
     graph = eqiora.geometry.GeometryGraph()
     square = graph.rectangle(x_bounds=(0.0, 1.0), y_bounds=(0.0, 1.0))
@@ -34,6 +41,7 @@ def resolve_model(
         reduction=eqiora.solve.Reduction.Reproducible,
         provider=eqiora.solve.SolverProvider.reference(),
         relative_tolerance=1e-12, absolute_tolerance=1e-14, maximum_iterations=1000,
+        **({"workers": workers} if workers is not None else {}),
     )
     plan = eqiora.resolve(model, mesh=mesh, spatial=eqiora.fem.Q1(), solve=linear,
                           temporal=eqiora.time.BackwardEuler(step_s=step_s))
