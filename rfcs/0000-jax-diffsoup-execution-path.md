@@ -387,18 +387,24 @@ and single-NVIDIA-GPU solution, gradient and parameter-recovery checks
 with the same adapter. The CPU batch check also passed. The maintainer
 chose to implement native CPU threading and measure it before Stage 1.
 
-At 16×16, the native and GPU runs met the same temperature and gradient
-error budgets. The first native benchmark rebuilt the differentiation program
-on every call. A second benchmark retained the program, but the default
-trajectory still used the parameters' original values after a model edit.
-The timed generating point matched that cached trajectory. Both comparisons
-are unsuitable for deciding startup payback during parameter estimation.
+At 16×16, native and GPU runs met the same field and gradient error budgets.
+The native program now reads edited parameter values from the current model
+revision. An explicit evaluation confirmed its cached starting field, and
+every timed evaluation returned a different field at the generating point.
+With eight native workers a warm solve and all gradients took 2.90 s for A
+and 4.93 s for B. The GPU took 0.0373 s and 0.0941 s including host copies.
+One worker gave the best native times on this mesh.
 
-Keep Stage 1 in draft. Measure both backends with reusable programs. Verify
-the native default field against the edited starting point and require each
-timed evaluation to produce a different temperature field. Report full-field
-timings separately from the complete center-observation fits. The largest
-mesh that fits the GPU remains unmeasured.
+Estimated GPU startup payback against eight workers is five evaluations
+for A (fit length 11) and three for B (fit length three). B misses the
+strict before-fit-end condition at 16×16. Actual times for the complete
+4×4, 8×8 and 16×16 fits were 35.63 s on eight CPU workers versus 36.72 s
+on GPU for A, and 79.32 s versus 43.12 s for B. The B fit used 64 native
+time steps to pass refinement. Full-field timings used 16 steps.
+
+Keep Stage 1 in draft. Native timings are available at 32×32. The largest
+mesh timed on both backends is 16×16, and the GPU capacity limit remains
+unmeasured.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
