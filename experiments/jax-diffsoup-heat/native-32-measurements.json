@@ -1,0 +1,198 @@
+{
+  "host": "nvidia7",
+  "cpu": "Intel Xeon Gold 6346",
+  "native_build_commit": "c2fdfc689c8693c8ab7a33856fd9608513199443",
+  "native_extension_sha256": "2cd9509e769fc4c55e6385dc0d945fefc0caa647cdc171c2b6f60976c83d8a9f",
+  "native": [
+    {
+      "case": "A",
+      "cells_per_axis": 32,
+      "free_vertices": 961,
+      "parameters": {
+        "conductivity": 1.0
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          1.4380481786702148e-05,
+          2.6437098199494358e-05
+        ],
+        "conductivity": [
+          1.2181417772535313e-05,
+          2.401245297040805e-05
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.0003125,
+        "conductivity": 0.000625
+      },
+      "within_error_limits": true,
+      "model_digest": "6f4d0d7e270f202794540cbb30ed41d02c51739fef32a15b63702a814ae3476d",
+      "plan_identity": "de6f4b7fbf1622d2be5b653ae2d167d696aa2cdb8784dca803f57c26b47c9338",
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "execution_provider": "eqiora.rayon",
+      "placement": "host-threaded",
+      "requested_workers": 8,
+      "plan_workers": 8,
+      "primal_adapters": [
+        "eqiora.rayon"
+      ],
+      "jvp_adapters": [
+        "eqiora.rayon"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        },
+        "conductivity": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "bicgstab",
+      "solver_backend": "eqiora.reference",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "reproducible",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 0.17342255101539195,
+      "cold_s": 13.718429196043871,
+      "warm_s": [
+        13.307427811028901,
+        14.004146507999394,
+        13.571379104978405
+      ],
+      "time_to_first_result_s": 13.891851747059263,
+      "warm_median_s": 13.571379104978405,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 93192192
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 32,
+      "free_vertices": 961,
+      "parameters": {
+        "conductivity": 1.0,
+        "slope": 0.5
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          5.728319285935868e-05,
+          7.469209236887764e-05
+        ],
+        "conductivity": [
+          2.0665579629007558e-05,
+          1.1192500255562815e-05
+        ],
+        "slope": [
+          7.132639847394744e-05,
+          8.115011652764029e-05
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.000390625,
+        "conductivity": 0.000625,
+        "slope": 0.0003125
+      },
+      "within_error_limits": true,
+      "model_digest": "68dfd39656f8f8ca06baadbfc1d448766ceea3164ed32cfb5bee4937b8b922a1",
+      "plan_identity": "eab80d37a72c44c88a39785030bb6e4c7deebdec9bd0e7d8e32885a974ab012d",
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "execution_provider": "eqiora.rayon",
+      "placement": "host-threaded",
+      "requested_workers": 8,
+      "plan_workers": 8,
+      "primal_adapters": [
+        "eqiora.rayon"
+      ],
+      "jvp_adapters": [
+        "eqiora.rayon"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        },
+        "conductivity": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        },
+        "slope": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "bicgstab",
+      "solver_backend": "eqiora.reference",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "reproducible",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 0.18068918597418815,
+      "cold_s": 25.320428523991723,
+      "warm_s": [
+        23.660182791005354,
+        24.552310117986053,
+        24.854235080012586
+      ],
+      "time_to_first_result_s": 25.50111770996591,
+      "warm_median_s": 24.552310117986053,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 91934720
+    }
+  ]
+}
