@@ -59,11 +59,12 @@ where
                                 );
                         }
                     }
-                    for pressure_basis in 0..P1_BASIS_COUNT {
+                    for (pressure_basis, &pressure_value) in
+                        basis.pressure_values.iter().enumerate()
+                    {
                         let pressure = LOCAL_PRESSURE_OFFSET + pressure_basis;
-                        let coupling = -scale
-                            * basis.pressure_values[pressure_basis]
-                            * gradients[row_basis][row_component];
+                        let coupling =
+                            -scale * pressure_value * gradients[row_basis][row_component];
                         matrix[row * CELL_LOCAL_DOF_COUNT + pressure] += coupling;
                         matrix[pressure * CELL_LOCAL_DOF_COUNT + row] += coupling;
                     }

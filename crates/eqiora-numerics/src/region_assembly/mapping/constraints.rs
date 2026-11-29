@@ -289,8 +289,7 @@ where
             let mut assessment = TemporalStateAssessment {
                 residuals: Vec::new(),
             };
-            for row in 0..matrix.rows() {
-                let residual = selected.residuals[0][row];
+            for (row, &residual) in selected.residuals[0].iter().enumerate() {
                 let scale = tangent_equation_scale(matrix, row, &unknowns, residual);
                 let target = solver.residual_target(scale)?;
                 let criterion = StateResidualCriterion {

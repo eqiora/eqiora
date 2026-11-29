@@ -45,5 +45,5 @@ impl From<Arc<dyn LinearSolverBackend + Send + Sync>> for DifferentiationBackend
     }
 }
 
-#[cfg(all(test, feature = "rayon"))]
+#[cfg(test)]
 mod tests;

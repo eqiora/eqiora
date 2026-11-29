@@ -559,7 +559,7 @@ fn distributed_system(
 ) -> DistributedLinearSystem {
     let dimension = NonZeroUsize::new(complete.rows()).unwrap();
     let owners = (0..dimension.get())
-        .map(|global| PartitionId::new(global % partitions.get()))
+        .map(|global| PartitionId::new(global % partitions))
         .collect();
     DistributedLinearSystem::from_complete(
         complete,

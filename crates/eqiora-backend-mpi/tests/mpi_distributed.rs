@@ -771,7 +771,7 @@ fn admitted_case(
     }
     .unwrap();
     let owners = (0..dimension)
-        .map(|global| PartitionId::new((global + 1) % group.partitions().get()))
+        .map(|global| PartitionId::new((global + 1) % group.partitions()))
         .collect();
     let partition = Partition::new(
         GlobalVectorSpace::new(NonZeroUsize::new(dimension).unwrap(), ScalarType::F64),
@@ -806,7 +806,7 @@ fn admitted_minres_case(
     }
     .unwrap();
     let owners = (0..dimension)
-        .map(|global| PartitionId::new((global + 1) % group.partitions().get()))
+        .map(|global| PartitionId::new((global + 1) % group.partitions()))
         .collect();
     let partition = Partition::new(
         GlobalVectorSpace::new(NonZeroUsize::new(dimension).unwrap(), ScalarType::F64),
