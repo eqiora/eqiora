@@ -1052,7 +1052,6 @@ dependencies = [
  "base64",
  "eqiora-artifact",
  "eqiora-assembly",
- "eqiora-backend-rayon",
  "eqiora-compiler",
  "eqiora-core",
  "eqiora-differentiation",
