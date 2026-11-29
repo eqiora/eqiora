@@ -88,5 +88,65 @@ pub(crate) fn decode_plan(bytes: &[u8]) -> Result<ResolvedCommonPlan, Diagnostic
         .linear_execution(&[SERIAL_EXECUTION_PROVIDER, RAYON_EXECUTION_PROVIDER])?
         .unwrap_or((SERIAL_EXECUTION_PROVIDER, NonZeroUsize::MIN));
     let backend = resolution_backend(execution, workers.get())?;
-    artifact.resolve(backend.as_ref(), super::AVAILABLE_TIME_BACKENDS)
+    let plan = artifact.resolve(backend.as_ref(), super::AVAILABLE_TIME_BACKENDS)?;
+    if execution != SERIAL_EXECUTION_PROVIDER && plan.as_spatial().is_none() {
+        return Err(invalid(
+            "Python Run supports threaded execution only for fixed scalar spatial Q1 backward Euler",
+        ));
+    }
+    Ok(plan)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eqiora::api::ModelDocument;
+    use eqiora::artifact::ModelEnvelope;
+    use eqiora::solver::{LinearSolver, SolverPlan};
+    use eqiora_numerics::{CommonAlgebraicPlan, CommonLinearRequest};
+
+    #[test]
+    fn replay_rejects_valid_threaded_plan_outside_python_run_support() {
+        let document = ModelDocument::compile(
+            "algebraic.eqi",
+            "model M(){parameter p:1=4; variable w:1; relation balance{w=p;}}",
+        )
+        .unwrap();
+        let model = ModelEnvelope::from_program(document.program()).unwrap();
+        let workers = NonZeroUsize::MIN;
+        let backend = execution_backend(
+            REFERENCE_SOLVER_PROVIDER,
+            RAYON_EXECUTION_PROVIDER,
+            workers.get(),
+        )
+        .unwrap();
+        let solver = SolverPlan::new(
+            LinearSolver::BiConjugateGradientStabilized,
+            1e-12,
+            1e-14,
+            NonZeroUsize::new(16).unwrap(),
+        )
+        .unwrap();
+        let request = CommonLinearRequest::exact(solver, REFERENCE_SOLVER_PROVIDER)
+            .unwrap()
+            .with_execution(RAYON_EXECUTION_PROVIDER, workers);
+        let plan = CommonAlgebraicPlan::resolve(
+            &model,
+            CommonSolvePolicy::Linear(request),
+            None,
+            &[],
+            None,
+            backend.as_ref(),
+        )
+        .unwrap();
+        let bytes = ResolvedCommonPlan::Algebraic(Box::new(plan))
+            .to_bytes()
+            .unwrap();
+        let error = decode_plan(&bytes).unwrap_err();
+        assert!(
+            error.message().contains(
+                "Python Run supports threaded execution only for fixed scalar spatial Q1"
+            )
+        );
+    }
 }
