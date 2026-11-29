@@ -65,8 +65,28 @@ The first-call
 and median warm timings include returning both observation fields and
 their gradients to the host. The report also gives timings before that
 copy, setup time, peak process RSS and the achieved errors at each output
-time. For a single NVIDIA device, install the matching diff-soup CUDA
-extra, select the CUDA JAX platform, pin one GPU and choose `--linear cudss`.
+time.
+
+## Reproduce the single-GPU checks
+
+Use the same Eqiora release build in a CUDA 12 environment with
+`diff-soup[cu12]==1.2.0` and `jax==0.11.2`. Set `CUDA_VISIBLE_DEVICES`
+to the allocated device before starting Python and run these checks from
+the experiment directory.
+
+```sh
+set -e
+export CUDA_DEVICE_ORDER=PCI_BUS_ID JAX_PLATFORMS=cuda JAX_ENABLE_X64=1
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+python check_solution.py A --linear cudss
+python check_residual.py B --cells 2
+python check_solution.py B --linear cudss
+for case in A B; do
+    python fit.py "$case" --linear cudss
+done
+```
+
+Use `benchmark.py` with `--linear cudss` for first-call and warm timings.
 The GPU report includes JAX allocator statistics and samples the process's
 device memory with `nvidia-smi` every 100 ms. Short-lived peaks can fall
 between samples.
@@ -122,10 +142,52 @@ the host results. Other work was active on this shared host.
 | B | Native serial | 0.059 | 4.62 | 4.56 | 51 |
 | B | JIDA/KLU | 0.803 | 9.54 | 0.290 | 573 |
 
-Stage 0 still needs a GPU run for accuracy, memory and timing. The
-[native placement check](models/README.md#native-cpu-timing) records why
-this workload currently lacks a multicore Rust timing. The GPU speed and
-break-even criteria remain open.
+## Single-GPU results
+
+Both models passed the same float64 temperature, sensitivity and parameter
+recovery checks on one RTX 6000 Ada with JIDA/cuDSS. The CUDA 12 run used
+JAX 0.11.2, diff-soup 1.2.0, cuDSS 1.0.0.35 and driver 570.195.03.
+Across 4, 8 and 16 cells per axis, observed orders ranged from 2.01 to
+2.06 for temperature and every sensitivity. For B on the 2×2 mesh the
+maximum GPU–Rust residual difference was `2.13e-14`. The largest difference
+between a GPU parameter derivative and its native centered difference was
+`1.24e-11`.
+
+| Model, 16×16 | Max temperature error (K) | Max conductivity gradient error | Max slope gradient error | Recovered parameters (true values) |
+| --- | ---: | ---: | ---: | --- |
+| A | 1.060e-4 | 9.623e-5 | — | 0.996556 (1) |
+| B | 1.317e-4 | 9.514e-5 | 5.097e-5 | 0.996087, 0.499420 (1, 0.5) |
+
+![Relative errors in GPU temperatures, sensitivities and fitted parameters decrease as the mesh is refined.](gpu-heat-convergence.png)
+
+On the same Xeon host as the CPU runs, each row below used a fresh process,
+one device, eight available logical CPUs and persistent JAX compilation
+caching disabled. Timings cover the same 225 free nodes and
+both output times, with `rtol=6.25e-11` and `atol=6.25e-13`. The median
+of three warm calls is reported both at device synchronization and after
+copying the output fields and gradients back to the host.
+
+| Model, 16×16 | Setup (s) | First call incl. copies (s) | Warm synchronized (s) | Warm incl. copies (s) | Peak host RSS (MiB) | Sampled peak device memory (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 1.33 | 10.35 | 0.0355 | 0.0373 | 979 | 672 |
+| B | 1.54 | 12.39 | 0.0925 | 0.0941 | 1007 | 672 |
+
+Against the **serial** native times above, the estimated startup cost
+breaks even at five full parameter evaluations for A and four for B.
+This uses setup plus first call plus `(evaluations − 1) × warm time` for
+each path. One evaluation includes all parameter directions. At 16×16
+the actual fits took 11 evaluations for A (11 directions) and three for B
+(six directions). The fit for A clears that estimate. The fit for B falls
+short. The fit returns
+only center temperatures, so the estimate uses the full-field benchmark
+as a proxy for its workload.
+
+The [native placement check](models/README.md#native-cpu-timing) explains
+why a multicore Rust baseline is unavailable for these heat plans. The GPU
+timings cover 16×16. The RFC's largest-mesh speed comparison and compile-cost
+comparison against native CPU threads remain open.
+
+## Adapter size and upstream API
 
 Model A uses 108 lines for the residual adapter and 65 for the solver
 wrapper, including comments and blank lines. Model B adds zero lines to
