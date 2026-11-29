@@ -16,7 +16,7 @@ crate-type = ["cdylib", "rlib"]
 experimental-jax-diffsoup = ["eqiora-numerics/experimental-jax-diffsoup"]
 
 [dependencies]
-eqiora = { workspace = true, features = ["diffsol", "sundials", "faer", "hdf5", "package-filesystem"] }
+eqiora = { workspace = true, features = ["diffsol", "sundials", "faer", "rayon", "hdf5", "package-filesystem"] }
 eqiora-numerics.workspace = true
 numpy = { workspace = true }
 pyo3 = { workspace = true, features = ["abi3-py311"] }

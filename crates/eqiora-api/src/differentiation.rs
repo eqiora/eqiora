@@ -17,6 +17,8 @@ use eqiora_solver::{LinearSolveRequest, LinearSolverBackend, SolverPlan};
 
 use crate::ModelDocument;
 
+mod backend;
+pub use backend::DifferentiationBackend;
 pub(crate) mod context;
 use context::Context;
 mod evidence;
@@ -180,7 +182,7 @@ pub struct DifferentiableEvaluation {
     projection: OutputProjection,
     unknowns: Vec<f64>,
     acceptance: Vec<evidence::Acceptance>,
-    backend: &'static dyn LinearSolverBackend,
+    backend: DifferentiationBackend,
 }
 
 /// Opaque immutable differentiable program over one fixed input coordinate set.
@@ -188,7 +190,6 @@ pub struct DifferentiableEvaluation {
 pub struct DifferentiableProgram {
     identity: DifferentiableProgramIdentity,
     context: Context<'static>,
-    backend: &'static dyn LinearSolverBackend,
     default: DifferentiableEvaluation,
 }
 
@@ -238,7 +239,7 @@ impl DifferentiableEvaluation {
         let (tangent, solves) = self.native.jvp(
             tangent.values.coordinates(),
             &self.projection,
-            LinearSolveRequest::new(self.backend, self.identity.solver.clone()),
+            LinearSolveRequest::new(self.backend.as_ref(), self.identity.solver.clone()),
         )?;
         Ok(DifferentiableResult {
             output: self.output_values(),
@@ -267,7 +268,7 @@ impl DifferentiableEvaluation {
         let (input_cotangent, solves) = self.native.vjp(
             cotangent.values.coordinates(),
             &self.projection,
-            LinearSolveRequest::new(self.backend, self.identity.solver.clone()),
+            LinearSolveRequest::new(self.backend.as_ref(), self.identity.solver.clone()),
         )?;
         Ok(DifferentiableResult {
             output: self.output_values(),

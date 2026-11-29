@@ -5,6 +5,7 @@
 | Capability | C | X | V | M | Current implementation and planned extensions |
 |---|:---:|:---:|:---:|:---:|---|
 | Serial host execution | ✅ | ✅ | ✅ | ⬜ | Reference and bounded optimized adapters |
+| Fixed Q1 backward Euler on CPU threads | ✅ | ✅ | ⬜ | ⬜ | For a single real scalar field on a fixed 2D Cartesian region, explicit reference linear solves, including parameter derivatives and solver residual reports, can use a run-owned Rayon pool. Element assembly and independent acceptance checks run serially. MPI and GPU execution of this path remain open. [Threaded CPU verification](../../verify/numerics/threaded-cpu/README.md) |
 | Run-owned CPU threading | ✅ | ✅ | ✅ | ⬜ | Rayon threads run row actions, assembly and fixed-order reductions; MINRES/Jacobi and the complex reproducible solvers give the same results on one and four workers, and the thread placement is saved with the Plan and Result. Not yet: threaded complex spatial assembly, performance claims; [`numerics.threaded-cpu`](../../verify/numerics/threaded-cpu/README.md) |
 | Explicit thread-count capability | ✅ | ✅ | ✅ | ⬜ | Bounded host placement and evidence |
 | Deterministic threaded policy | ✅ | ✅ | ✅ | ⬜ | Fixed-order reference policies; broad fast/reproducible modes remain |

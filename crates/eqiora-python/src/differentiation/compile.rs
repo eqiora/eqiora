@@ -46,12 +46,17 @@ pub(crate) fn compile_differentiable(
             );
         }
         let native_plan = plan.native().clone();
-        let backend = crate::execution::resolved_linear_backend(
+        let (execution, workers) = native_plan
+            .linear_execution_provider()
+            .ok_or_else(|| invalid("differentiation requires a linear execution provider"))?;
+        let backend = crate::common_plan::execution_backend(
             native_plan
                 .linear_solver_provider()
                 .ok_or_else(|| invalid("differentiation requires a linear solver provider"))?,
+            execution,
+            workers,
         )
-        .map_err(|diagnostics| diagnostic_error(py, &diagnostics))?;
+        .map_err(|diagnostic| diagnostic_error(py, &[diagnostic]))?;
         let request = if native_plan.is_temporal() {
             let state = state.and_then(PyState::common_native).ok_or_else(|| {
                 pyo3::exceptions::PyTypeError::new_err(
