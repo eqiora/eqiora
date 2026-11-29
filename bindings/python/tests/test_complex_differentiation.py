@@ -56,6 +56,22 @@ def _check_common_complex_sensitivity(provider, preconditioner):
                                    [13.], rtol=0, atol=1e-9)
 
 
+def test_finite_program_uses_edited_complex_coefficients():
+    import numpy as np
+
+    model = eqiora.compile(source="""model M(){parameter p:1=1;
+        parameter a:complex<1>=math.complex(1,0);variable z:complex<1>;
+        relation r{z=a*p;}}""")
+    for name, value in (("p", 2.0), ("a", 3 - 4j)):
+        model = model.commit(model.preview_value_edit(model.parameter(name).id, value))
+    program = eqiora.diff.compile(eqiora.resolve(model, solve=_reference_linear()),
+                                  inputs=(model.parameter("p"),), outputs=(model.field("z"),))
+    np.testing.assert_allclose(program.primal().output[0], 6 - 8j, rtol=0, atol=1e-12)
+    point = program.evaluate((3.0,)).jvp((1.0,))
+    np.testing.assert_allclose(point.output[0], 9 - 12j, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(point.tangent[0], 3 - 4j, rtol=0, atol=1e-12)
+
+
 def test_common_typed_parameter_coordinates_preserve_selected_order_and_complex_parts():
     import numpy as np
 
