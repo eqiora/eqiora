@@ -382,15 +382,20 @@ of FSI, events or distributed execution.
 
 **Experiment outcome (2026-11-29).** Both Q1 heat models passed the CPU
 and single-NVIDIA-GPU solution, gradient and parameter-recovery checks
-with the same adapter. The CPU batch check also passed. The current native
-heat plan supports serial execution. At the measured mesh size, the
-estimated GPU startup cost relative to serial Rust pays back within the
-one-parameter fit and exceeds the length of the two-parameter fit. The
-maintainer chose to implement native CPU threading first. Before deciding on
-Stage 1, compare that implementation with the GPU at matched accuracy and
-recompute startup payback for both fits. If the sweep stops before the
-device-fit limit, report the largest common measurement and leave the
-largest-mesh speed criterion open.
+with the same adapter. The CPU batch check also passed. The maintainer
+chose to implement native CPU threading and measure it before Stage 1.
+
+At 16×16, both models met the same accuracy targets with one, four and eight
+native workers. On the same host the transfer-inclusive warm GPU evaluation
+was 92.0 times faster than eight native workers for A and 63.8 times faster
+for B. One native worker gave the best CPU time for both. Against eight
+workers the GPU's startup cost pays back in an estimated four evaluations
+for A (fit length 11) and three for B (fit length three). B therefore
+misses the strict requirement to pay back before the fit ends.
+
+Keep Stage 1 in draft. The largest mesh that fits the GPU remains
+unmeasured. Use each measured size to report speed and startup payback
+while that criterion remains open.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
