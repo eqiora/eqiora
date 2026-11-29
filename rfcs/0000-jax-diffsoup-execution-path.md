@@ -395,12 +395,19 @@ With eight native workers a warm solve and all gradients took 2.90 s for A
 and 4.93 s for B. The GPU took 0.0373 s and 0.0941 s including host copies.
 One worker gave the best native times on this mesh.
 
-Estimated GPU startup payback against eight workers is five evaluations
-for A (fit length 11) and three for B (fit length three). B misses the
-strict before-fit-end condition at 16×16. Actual times for the complete
-4×4, 8×8 and 16×16 fits were 35.63 s on eight CPU workers versus 36.72 s
-on GPU for A, and 79.32 s versus 43.12 s for B. The B fit used 64 native
-time steps to pass refinement. Full-field timings used 16 steps.
+At 16×16, using first-result times at the generating parameters and warm
+medians gives estimated GPU payback at the third full-field evaluation
+for A and the second for B against eight workers. The optimizer starts
+at the native program's cached default. Using its first evaluation and
+16-step native timings gives estimates of five evaluations for A (fit
+length 11) and three for B (fit length three). B reaches its last
+evaluation in this estimate.
+
+Actual times for the complete 4×4, 8×8 and 16×16 fits were 35.63 s on
+eight CPU workers versus 36.72 s on GPU for A, and 79.32 s versus
+43.12 s for B. B needed 64 native time steps to pass refinement. The
+archived GPU fit timings do not resolve the evaluation at which the
+passing fit recovered its startup cost.
 
 One native worker also gave shorter warm times than eight at 32×32 and
 64×64 for both models. Both worker counts met the same accuracy limits
