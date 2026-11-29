@@ -411,9 +411,15 @@ passing fit recovered its startup cost.
 
 One native worker also gave shorter warm times than eight at 32×32 and
 64×64 for both models. Both worker counts met the same accuracy limits
-through 3,969 interior vertices. The largest mesh timed on both backends
-is 16×16. Keep Stage 1 in draft until the GPU capacity and startup
-criteria can be evaluated together.
+through 3,969 interior vertices. On the same CPU, JAX with adaptive JIDA
+and KLU took 2.52 s for A and 5.09 s for B at 64×64, versus 37.28 s and
+67.61 s for one native worker. The difference includes the choice of time
+integrator and linear solver. At 16×16, moving the JAX path from CPU/KLU
+to GPU/cuDSS cut warm times by a further factor of 4.1 and 3.6.
+The complete three-mesh JAX/KLU fits took 28.20 s for A and 33.17 s for B
+with the persistent compilation cache disabled.
+The largest mesh timed on GPU is still 16×16. Keep Stage 1 in draft until
+the GPU capacity and startup criteria can be evaluated together.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
