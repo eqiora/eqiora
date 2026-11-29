@@ -234,8 +234,10 @@ What is checked across the two paths:
   `eqiora[jax-solve]` for CPU and `eqiora[cuda12]` / `eqiora[cuda13]` for GPU.
   The base wheel does not depend on it and keeps its Python 3.11 floor.
 - The existing `jax` extra pins `jax==0.11.0`. diff-soup requires
-  `jax>=0.11.1,<0.12`. Stage 1 moves the tested JAX version to one both
-  accept and reruns the typed-FFI verification in the same PR.
+  `jax>=0.11.1,<0.12`. Importing the existing `eqiora.jax` bridge with
+  the experiment's JAX 0.11.2 fails because `jax.experimental.hijax` no
+  longer exports `VJPHiPrimitive`. Stage 1 must adapt the bridge to a
+  shared JAX version and rerun typed-FFI verification in the same PR.
 - The extra inherits diff-soup's limits: Linux on x86-64 or aarch64, Python
   3.12 or 3.13, and compute capability 8.0 or newer on GPU. On other
   platforms, choosing the JAX path returns a typed diagnostic that names the
