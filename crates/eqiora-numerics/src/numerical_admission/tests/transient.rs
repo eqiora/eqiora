@@ -1,7 +1,6 @@
 use super::*;
 
 mod coupled_newton;
-mod threaded;
 
 fn cartesian_rectangle_resources(
     geometry: &CanonicalGeometryV1,
