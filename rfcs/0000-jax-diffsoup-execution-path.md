@@ -387,17 +387,18 @@ and single-NVIDIA-GPU solution, gradient and parameter-recovery checks
 with the same adapter. The CPU batch check also passed. The maintainer
 chose to implement native CPU threading and measure it before Stage 1.
 
-At 16×16, both models met the same accuracy targets with one, four and eight
-native workers. On the same host the transfer-inclusive warm GPU evaluation
-was 92.0 times faster than eight native workers for A and 63.8 times faster
-for B. One native worker gave the best CPU time for both. Against eight
-workers the GPU's startup cost pays back in an estimated four evaluations
-for A (fit length 11) and three for B (fit length three). B therefore
-misses the strict requirement to pay back before the fit ends.
+At 16×16, both models met the same field and gradient error budgets on
+one, four and eight native CPU workers. Both backends retained their
+compiled program across evaluations. Eight native workers took 19.6 ms
+for A and 70.3 ms for B per warm solve with all gradients. The same host's
+GPU took 37.3 and 94.1 ms including copies. One CPU worker was fastest
+for both models. The GPU also took longer to deliver the first result, so
+neither fit amortizes GPU startup at this size. Earlier timings charged
+native program construction to every evaluation and overstated GPU speed.
 
-Keep Stage 1 in draft. The largest mesh that fits the GPU remains
-unmeasured. Use each measured size to report speed and startup payback
-while that criterion remains open.
+Keep Stage 1 in draft. Native eight-worker timings are available at 32×32.
+16×16 is the largest mesh timed on both paths, and the largest mesh that
+fits the GPU remains unmeasured.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
