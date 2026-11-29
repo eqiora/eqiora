@@ -88,6 +88,24 @@ def test_q1_worker_placement_run_replay_and_parameter_products(heat, placement, 
             check_report(step.derivative_solve, adapter, workers)
 
 
+def test_heat_program_uses_edited_selected_and_unselected_parameters(heat):
+    model, mesh = heat
+    for name, value in (("heating", 3.0), ("capacity", 2.0)):
+        model = model.commit(model.preview_value_edit(model.parameter(name).id, value))
+    plan = q.Plan.from_bytes(heat_plan((model, mesh), workers=2).to_bytes())
+    field = plan.model.field(model.field("definition.temperature").id)
+    program = q.diff.compile(plan, inputs=(model.parameter("heating"),), outputs=(field,),
+                             state=q.State.initial(plan), steps=2, output_steps=(1, 2))
+    # Doubling capacity doubles the mass term. The backward-Euler decay factor
+    # becomes (2*25/324)/(2*25/324 + (1/24)*(5/3)) = 20/29.
+    interior = np.all((mesh.coordinates > 0) & (mesh.coordinates < 1), axis=1)
+    response = (1 - (20 / 29) ** np.array([1, 2]))[:, None] / 15 * interior
+    np.testing.assert_allclose(program.primal().output[0], 300 + 3 * response, atol=1e-10, rtol=0)
+    varied = program.evaluate((1.5,)).jvp((1.0,))
+    np.testing.assert_allclose(varied.output[0], 300 + 1.5 * response, atol=1e-10, rtol=0)
+    np.testing.assert_allclose(varied.tangent[0], response, atol=1e-10, rtol=0)
+
+
 def test_q1_worker_placement_rejects_foreign_execution_or_worker_count(heat):
     serial = heat_plan(heat)
     threaded = heat_plan(heat, workers=2)
