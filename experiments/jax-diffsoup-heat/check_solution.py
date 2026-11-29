@@ -1,7 +1,6 @@
 """Measure Q1 nodal temperature and sensitivity errors against the manufactured field."""
 
 import argparse
-from itertools import pairwise
 
 import diff_soup as ds
 import eqiora
@@ -11,7 +10,7 @@ import numpy as np
 from adapter import HeatResidual
 from check_residual import parameter_slots
 from models.native import resolve_model
-from models.reference import temperature_and_gradient
+from models.reference import require_refinement, temperature_and_gradient
 from solver import make_heat_solve
 
 
@@ -50,13 +49,6 @@ def observation(case, cells, linear):
         return sol.ys, sol.ok
 
     return run, np.asarray(default[slots]), xy, ts
-
-
-def require_refinement(cells):
-    if len(cells) < 2 or min(cells) < 2 or any(b <= a for a, b in pairwise(cells)):
-        raise ValueError(
-            "refinement requires two or more strictly increasing mesh sizes ≥ 2"
-        )
 
 
 def reference_comparison(case, theta, xy, ts, values, gradients):

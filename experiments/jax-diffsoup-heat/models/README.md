@@ -51,15 +51,18 @@ taskset -c 0-7 python models/benchmark.py B --cells 16 --steps 16 --workers 8 --
 
 The JSON gives one maximum nodal error per quantity at
 each of 0.25 and 0.5 s, over the interior Q1 vertices used by the JAX check.
-Inputs come from the native model's bound Parameter values.
+Setup includes model compilation, mesh generation, plan resolution, initial
+state and construction of one differentiation program. Construction solves
+the forward trajectory at the fit's starting point (70% of each generating
+parameter). Each timed call evaluates the generating parameters on that
+program. This requires a fresh forward trajectory at a point distinct from
+the cached default. The call then applies one unit JVP per parameter and
+copies the interior temperatures and tangents to host arrays.
 
-The setup timer covers model compilation, mesh generation, plan resolution
-and the initial state. Each timed call starts a fresh differentiation program
-on that plan. This executes the default-point forward trajectory once, applies
-one unit JVP per Parameter and copies the interior temperatures and tangents
-to host arrays. Eqiora caches the forward solution inside each program.
-The first call and subsequent calls in the same process are reported
-separately. Peak RSS covers the whole process, including Python and Eqiora.
+The JSON separates setup, the first evaluation and subsequent evaluations
+and records both the program defaults and the measured parameters. Peak RSS
+covers the whole process. Use `--recompile-each-call` to reproduce the
+control that builds a program at the generating parameters on every call.
 
 For a speed comparison, use the same host, mesh, precision, Parameters,
 observation times and output gradients. Set absolute error budgets for the
@@ -82,3 +85,14 @@ Elapsed times also include equation assembly and trajectory differentiation.
 The receipts identify the adapter and worker-pool size for each linear solve
 and its convergence check. Measuring element assembly or worker utilization
 requires separate instrumentation.
+
+To check parameter recovery, run the same center-temperature fit as the
+JAX backend. The optimizer holds one native program while changing the
+parameters. This command checks that each parameter error falls on every
+mesh refinement and finishes within 5% of its generating value.
+
+```sh
+for case in A B; do
+    taskset -c 0-7 python fit.py "$case" --cells 4 8 16 --linear native --workers 8 --steps 64
+done
+```

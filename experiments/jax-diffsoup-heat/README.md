@@ -128,19 +128,12 @@ fields and all four parameter derivatives met the same analytic error
 targets. Perturbing any one parameter gave zero derivative in the other
 sample at every free node and both output times.
 
-The table below measures 16×16 on one Linux Xeon Gold 6346 host with a
-release build and a fresh process per row. Each process could use eight
-logical CPUs. Native backward Euler took 16 steps and its linear solves
-reported one worker. Both paths met the above error budgets at both
-observation times. A warm time is the median of three repetitions, including
-the host results. Other work was active on this shared host.
-
-| Model | CPU path | Setup (s) | First solve and gradients (s) | Warm (s) | Peak RSS (MiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| A | Native serial | 0.078 | 2.70 | 2.68 | 51 |
-| A | JIDA/KLU | 0.944 | 7.88 | 0.132 | 539 |
-| B | Native serial | 0.059 | 4.62 | 4.56 | 51 |
-| B | JIDA/KLU | 0.803 | 9.54 | 0.290 | 573 |
+At 16×16, the CPU JIDA/KLU runs each had eight logical CPUs on a shared
+Xeon Gold 6346. With a fresh process per model, A took 0.944 s to set up,
+7.88 s for its first full evaluation and 0.132 s per warm evaluation.
+B took 0.803 s, 9.54 s and 0.290 s respectively. Peak RSS was 539 MiB for A
+and 573 MiB for B. Warm times include the host results and are medians of
+three repetitions. The native comparison below uses the same host.
 
 ## Single-GPU results
 
@@ -174,48 +167,58 @@ copying the output fields and gradients back to the host.
 
 ### Matched native CPU comparison
 
-The native release ran the same models on the same Xeon, with CPU affinity
-0–7 and a fresh process per row. Each calculation returned the temperatures
-and all conductivity derivatives at 225 interior vertices at 0.25 and 0.5 s.
-All rows met the same analytic error budgets at both times. The native path
-used 16 backward-Euler steps and reproducible BiCGSTAB. The GPU used
-adaptive JIDA/cuDSS. The time includes finite element assembly on the CPU
-path and copying the returned fields to the host on the GPU path.
+Both backends retained their compiled program across parameter evaluations.
+Each timing includes the forward solve and every parameter derivative at 225
+interior vertices and both observation times. Both ran in fresh processes
+with affinity to CPUs 0–7 on the same Xeon, and both met the analytic
+temperature and gradient budgets. Native used 16 backward-Euler steps and
+reproducible BiCGSTAB. On the GPU, adaptive JIDA/cuDSS synchronized and
+returned the fields to the host.
 
-| Model | CPU workers | Setup (s) | First solve + gradients (s) | Warm median (s) | Peak host RSS (MiB) | GPU warm speed ratio | GPU break-even (evaluations) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 1 | 0.067 | 3.214 | 2.792 | 70.7 | 74.8× | 5 |
-| A | 4 | 0.068 | 3.028 | 3.336 | 70.0 | 89.4× | 4 |
-| A | 8 | 0.097 | 3.623 | 3.435 | 69.7 | 92.0× | 4 |
-| B | 1 | 0.054 | 5.703 | 5.360 | 69.9 | 56.9× | 3 |
-| B | 4 | 0.065 | 5.900 | 6.206 | 69.4 | 65.9× | 3 |
-| B | 8 | 0.064 | 6.149 | 6.010 | 69.3 | 63.8× | 3 |
+Native setup includes the mandatory forward solve at the fit's starting
+parameters (70% of the generating values). Each timed call evaluated the
+generating point, which requires a new trajectory. The first-result column
+includes setup. Each warm column is the median of three further calls.
 
-One CPU worker was fastest for both models at this size. Each threaded
-forward solve, sensitivity solve and solver residual check reported the
-requested Rayon pool size at every step. Element assembly and independent
-acceptance checks ran serially. All three native placements produced
-identical maximum errors at both times. All timings are observations on
-a shared host. [Per-run times, errors, placements and memory](cpu-gpu-16-measurements.json)
+| 16×16 execution | A first result (s) | A warm (ms) | B first result (s) | B warm (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Native, 1 worker | 2.60 | 4.89 | 4.48 | 16.59 |
+| Native, 4 workers | 3.01 | 15.62 | 4.85 | 60.00 |
+| Native, 8 workers | 3.01 | 19.58 | 5.01 | 70.26 |
+| RTX 6000 Ada | 11.69 | 37.32 | 13.92 | 94.14 |
 
-![Median transfer-inclusive solve and gradient times at 16 by 16, in seconds, for one, four and eight native workers and one GPU.](cpu-gpu-16-timing.png)
+The GPU has a higher first-result time and a higher warm time at this
+size for both models. With these timings there is no finite GPU break-even
+count, including for fits of 11 evaluations (A) and three (B). These are
+full-field timings. The optimizer observes only the center temperatures.
+One native worker gave the lowest warm time for both models. At each step
+the forward and sensitivity solver reports and their residual checks
+confirmed the requested worker count. Element assembly and independent
+acceptance checks ran serially.
 
-Break-even is the first integer number of evaluations at which the GPU's
-total time is at most the CPU's. Each total includes setup, the first call
-and one warm median for each subsequent evaluation. With eight workers this
-gives four evaluations for A and three for B. The fits used 11 and three
-evaluations respectively. A clears the RFC's requirement to recover startup
-cost *before* the last evaluation. B reaches estimated parity at the length
-of its fit. The fits return center temperatures, so applying the full-field
-benchmark to them is an estimate. The speed ratio compares warm times only.
+The native optimizer also varied the parameters on a single retained
+program. With the benchmark's 16 time steps, both 16×16 fits recovered
+every parameter within 1%, but B's absolute slope error rose from 0.00285
+at 8×8 to 0.00468 at 16×16. This failed the per-refinement recovery
+criterion. With 64 time steps, each parameter error fell across 4×4, 8×8
+and 16×16. The finest estimates were 0.996557 for A and (0.995091, 0.500744)
+for B, after three evaluations each. The timing table uses 16 steps.
 
-At 32×32, native Rust with eight workers and the same 16 steps returned
-temperatures and all gradients at 961 interior vertices within the same
-error budgets. Warm medians were 13.57 s for A and 24.55 s for B.
-[Native 32×32 measurements](native-32-measurements.json)
+![Warm solve and all gradients on the 16 by 16 mesh, including host results.](cpu-gpu-16-timing.png)
 
-The largest mesh timed on both paths so far is 16×16. The device-fit limit
-remains unmeasured. [Reproduce the native timing](models/README.md#native-cpu-timing)
+The earlier comparison rebuilt the native differentiation program at every
+call. Repeating that control on the same native binary took 2.89 s for A
+and 4.86 s for B per warm eight-worker evaluation. This accounts for the
+previous estimate of a GPU advantage in repeated parameter evaluation.
+[Original GPU measurements and native rebuild control](cpu-gpu-16-measurements.json)
+
+At 32×32, eight native workers returned temperatures and all sensitivities
+at 961 interior vertices within the same budgets. The first results took
+11.02 s (A) and 19.23 s (B), with warm medians of 61.33 ms and 215.87 ms.
+16×16 remains the largest common measured mesh. The device-fit limit is
+open. [Native timing samples, accuracy, placement and memory](native-program-measurements.json)
+· [Original 32×32 rebuild control](native-32-measurements.json)
+· [Reproduce the native timing](models/README.md#native-cpu-timing)
 
 ## Adapter size and upstream API
 

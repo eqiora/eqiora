@@ -11,37 +11,11 @@ from time import perf_counter
 
 import eqiora
 import numpy as np
-from native import resolve_model
+from native import check_receipts, material_defaults, resolve_model
 from reference import temperature_and_gradient
 
 
-def check_receipts(results, names, steps, provider, workers):
-    """Check the producer and verifier of every forward and derivative step."""
-    summary = {}
-    expected = (provider, workers)
-    for name, result in zip(names, results, strict=True):
-        evidence = result.evidence.steps
-        if len(evidence) != steps:
-            raise RuntimeError(f"{name} has {len(evidence)} step reports, expected {steps}")
-        for i, step in enumerate(evidence, 1):
-            forward, derivative = step.primal_solves, step.derivative_solve
-            if len(forward) != 1 or derivative is None:
-                raise RuntimeError(f"{name} step {i} needs one forward and one derivative report")
-            for role, receipt in (("forward", forward[0]), (name, derivative)):
-                actual = (receipt.adapter, receipt.workers)
-                verified = (receipt.verification_adapter, receipt.verification_workers)
-                if actual != expected or verified != expected:
-                    raise RuntimeError(
-                        f"{role} step {i} expected {expected}, solved on {actual}, verified on {verified}"
-                    )
-                summary[role] = {
-                    "adapter": actual[0], "workers": actual[1],
-                    "verification_adapter": verified[0], "verification_workers": verified[1],
-                }
-    return summary
-
-
-def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
+def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None, reuse_program=True):
     if case not in ("A", "B"):
         raise ValueError("case must be A or B")
     for label, value, minimum in (("cells", cells, 2), ("steps", steps, 2), ("repeats", repeats, 1)):
@@ -49,10 +23,12 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
             raise ValueError(f"{label} must be an integer of at least {minimum}")
     if steps % 2:
         raise ValueError("steps must be even to save both 0.25 s and 0.5 s")
-    names = ("conductivity",) if case == "A" else ("conductivity", "slope")
+    target = material_defaults(case)
+    names, values = tuple(target), tuple(target.values())
+    initial = {name: 0.7 * value for name, value in target.items()} if reuse_program else None
     times = np.array([0.25, 0.5])
     start = perf_counter()
-    model, plan = resolve_model(case, cells, step_s=times[-1] / steps, workers=workers)
+    model, plan = resolve_model(case, cells, step_s=times[-1] / steps, parameters=initial, workers=workers)
     execution = plan.execution
     requested_workers = 1 if workers is None else workers
     provider = "eqiora.rayon" if requested_workers > 1 else "eqiora.host.serial"
@@ -62,7 +38,8 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
     ):
         raise RuntimeError(f"requested {provider} with {requested_workers} workers, got {execution}")
     inputs = tuple(model.parameter(name) for name in names)
-    values = tuple(parameter.value for parameter in inputs)
+    default_values = tuple(parameter.value for parameter in inputs)
+    np.testing.assert_array_equal(default_values, tuple((initial or target).values()))
     field = model.field("definition.temperature")
     entities = plan.field_coefficient_entities(field)
     if any(dimension != 0 for dimension, _ in entities):
@@ -71,6 +48,16 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
     free = np.all((xy > 0) & (xy < 1), axis=1)
     xy = xy[free]
     state = eqiora.State.initial(plan)
+
+    def compile_program():
+        return eqiora.diff.compile(
+            plan, inputs=inputs, outputs=[field], state=state,
+            steps=steps, output_steps=(steps // 2, steps),
+        )
+
+    # Program construction solves its default point. Charge that work to setup
+    # when one program is retained across later parameter evaluations.
+    retained = compile_program() if reuse_program else None
     setup_s = perf_counter() - start
 
     temperature, gradients = temperature_and_gradient(case, *xy.T, times[:, None], values)
@@ -87,15 +74,18 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
     errors = np.zeros((len(names) + 1, len(times)))
     for _ in range(repeats + 1):
         start = perf_counter()
-        # compile accepts and solves the default point. evaluate(default) alone reuses it.
-        program = eqiora.diff.compile(
-            plan, inputs=inputs, outputs=[field], state=state,
-            steps=steps, output_steps=(steps // 2, steps),
-        )
-        results = [program.jvp(tuple(direction)) for direction in directions]
+        if retained is None:
+            program = compile_program()
+            evaluation = program
+        else:
+            program = retained
+            evaluation = program.evaluate(values)
+        results = [evaluation.jvp(tuple(direction)) for direction in directions]
         observed = np.stack((results[0].output[0][:, free],
                              *(result.tangent[0][:, free] for result in results)))
         durations.append(perf_counter() - start)
+        if reuse_program:
+            np.testing.assert_array_equal(evaluation.point, values)
         np.testing.assert_allclose(program.outputs[0].sample_times_s, times, rtol=0,
                                    atol=steps * np.finfo(float).eps)
         if observed.shape != reference.shape:
@@ -103,7 +93,7 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
         errors = np.maximum(errors, abs(observed - reference).max(axis=2))
         receipts = check_receipts(results, names, steps, provider, requested_workers)
         plan_identity = program.plan_identity
-        del results, program
+        del results, evaluation, program
     if not np.isfinite(errors).all():
         raise ArithmeticError("Non-finite native temperature or parameter sensitivity")
 
@@ -117,6 +107,7 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None):
         "max_abs_error_limits": dict(zip(labels, limits.tolist(), strict=True)),
         "within_error_limits": bool((errors <= limits[:, None]).all()),
         "model_digest": model.digest, "plan_identity": plan_identity,
+        "program_reused": reuse_program, "program_defaults": dict(zip(names, default_values, strict=True)),
         "eqiora_version": eqiora.__version__, "host": platform.node(),
         "affinity_cpu_count": len(affinity) if affinity is not None else None, "allowed_host_cpus": affinity,
         "execution_provider": execution.provider, "placement": execution.placement,
@@ -145,10 +136,12 @@ if __name__ == "__main__":
     parser.add_argument("--max-errors", type=float, nargs="+",
                         help="absolute budgets for temperature, conductivity, then slope (B)")
     parser.add_argument("--workers", type=int, help="number of workers for the native linear solves")
+    parser.add_argument("--recompile-each-call", dest="reuse_program", action="store_false",
+                        help="measure the cost of building a new program at each evaluation")
     args = parser.parse_args()
     try:
         report = benchmark(args.case, args.cells, args.steps, args.repeats, args.max_errors,
-                           workers=args.workers)
+                           workers=args.workers, reuse_program=args.reuse_program)
     except ValueError as error:
         parser.error(str(error))
     print(json.dumps(report, allow_nan=False))

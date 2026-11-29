@@ -4,6 +4,14 @@ from pathlib import Path
 import eqiora
 
 
+def material_defaults(case):
+    """Material bindings used to generate the manufactured observations."""
+    parameters = {"conductivity": 1.0}
+    if case == "B":
+        parameters["slope"] = 0.5
+    return parameters
+
+
 def resolve_model(
     case: str,
     cells: int,
@@ -23,9 +31,7 @@ def resolve_model(
         "body": square.region, **dict(zip(faces, square.boundaries, strict=True)),
     })
     body = geometry.selection("body")
-    defaults = {"conductivity": 1.0}
-    if case == "B":
-        defaults["slope"] = 0.5
+    defaults = material_defaults(case)
     model = eqiora.compile(
         path=Path(__file__).with_name(path), entry=entry, geometry=geometry,
         bindings={**defaults, "body": body, **{f: (geometry.selection(f), body) for f in faces}},
@@ -46,6 +52,32 @@ def resolve_model(
     plan = eqiora.resolve(model, mesh=mesh, spatial=eqiora.fem.Q1(), solve=linear,
                           temporal=eqiora.time.BackwardEuler(step_s=step_s))
     return model, plan
+
+
+def check_receipts(results, names, steps, provider, workers):
+    """Check the producer and verifier of every forward and derivative step."""
+    summary = {}
+    expected = (provider, workers)
+    for name, result in zip(names, results, strict=True):
+        evidence = result.evidence.steps
+        if len(evidence) != steps:
+            raise RuntimeError(f"{name} has {len(evidence)} step reports, expected {steps}")
+        for i, step in enumerate(evidence, 1):
+            forward, derivative = step.primal_solves, step.derivative_solve
+            if len(forward) != 1 or derivative is None:
+                raise RuntimeError(f"{name} step {i} needs one forward and one derivative report")
+            for role, receipt in (("forward", forward[0]), (name, derivative)):
+                actual = (receipt.adapter, receipt.workers)
+                verified = (receipt.verification_adapter, receipt.verification_workers)
+                if actual != expected or verified != expected:
+                    raise RuntimeError(
+                        f"{role} step {i} expected {expected}, solved on {actual}, verified on {verified}"
+                    )
+                summary[role] = {
+                    "adapter": actual[0], "workers": actual[1],
+                    "verification_adapter": verified[0], "verification_workers": verified[1],
+                }
+    return summary
 
 
 def reference_errors(case, cells, parameters):
