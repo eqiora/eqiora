@@ -408,12 +408,31 @@ impl RecognizedNativeAdmission {
         validate_resources(&spatial, &self.resources)?;
         let operator_properties =
             self.operator_properties(&spatial, &system_scaling, nonlinear, temporal.as_ref())?;
+        let discretizations = self.discretizations(&spatial)?;
+        let parallel_host = matches!((&self.recognized, &self.resources, &spatial),
+        (RecognizedNativeModel::Spatial(equations), NativeMeshResources::Cartesian { .. },
+         NativeSpatialPolicy::FiniteElement(_))
+        if equations.interfaces.is_empty() && equations.single().is_ok_and(|region| {
+            region.form.dimension() == 2 && region.form.motion().is_none()
+                && region.form.kinematics().is_empty() && !region.form.is_nonlinear()
+                && region.form.is_transient() && matches!(region.form.fields(), [(_, ty)] if ty.shape().is_scalar())
+        })) && nonlinear.is_none()
+            && temporal
+                .as_ref()
+                .and_then(CommonTemporalPolicy::as_backward_euler)
+                .is_some()
+            && discretizations
+                .iter()
+                .flat_map(|region| region.field_spaces())
+                .all(|field| {
+                    field.space() == Space::continuous_lagrange(std::num::NonZeroU16::MIN)
+                });
         require_policy_compatibility(
             operator_properties,
             &linear,
             self.numerical_scalar_domain(&spatial, &system_scaling, nonlinear, temporal.as_ref())?,
+            parallel_host,
         )?;
-        let discretizations = self.discretizations(&spatial)?;
         if matches!(spatial, NativeSpatialPolicy::FiniteElement(_)) {
             match &self.recognized {
                 RecognizedNativeModel::Spatial(equations) => equations.validate_discretizations(

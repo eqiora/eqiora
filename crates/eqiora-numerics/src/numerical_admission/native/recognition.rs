@@ -363,11 +363,18 @@ pub(crate) fn require_policy_compatibility(
     properties: LinearOperatorProperties,
     linear: &NativeLinearPolicy,
     scalar_domain: eqiora_core::ScalarDomain,
+    parallel_host: bool,
 ) -> Result<(), Diagnostic> {
+    // Solver planning has already authenticated the requested provider release,
+    // library inventory, host topology and worker count against the live backend.
+    let placement_supported = if linear.execution == SERIAL_EXECUTION_PROVIDER {
+        linear.workers == NonZeroUsize::MIN
+    } else {
+        parallel_host && linear.solver.reduction() == ReductionPolicy::Reproducible
+    };
     if linear.scalar_domain != scalar_domain
         || !linear.planning_audit_is_coherent()
-        || linear.execution != SERIAL_EXECUTION_PROVIDER
-        || linear.workers != NonZeroUsize::MIN
+        || !placement_supported
     {
         return Err(invalid(
             "linear solver, preconditioner, reduction, or placement is unsupported",
