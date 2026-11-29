@@ -387,18 +387,18 @@ and single-NVIDIA-GPU solution, gradient and parameter-recovery checks
 with the same adapter. The CPU batch check also passed. The maintainer
 chose to implement native CPU threading and measure it before Stage 1.
 
-At 16×16, both models met the same field and gradient error budgets on
-one, four and eight native CPU workers. Both backends retained their
-compiled program across evaluations. Eight native workers took 19.6 ms
-for A and 70.3 ms for B per warm solve with all gradients. The same host's
-GPU took 37.3 and 94.1 ms including copies. One CPU worker was fastest
-for both models. The GPU also took longer to deliver the first result, so
-neither fit amortizes GPU startup at this size. Earlier timings charged
-native program construction to every evaluation and overstated GPU speed.
+At 16×16, the native and GPU runs met the same temperature and gradient
+error budgets. The first native benchmark rebuilt the differentiation program
+on every call. A second benchmark retained the program, but the default
+trajectory still used the parameters' original values after a model edit.
+The timed generating point matched that cached trajectory. Both comparisons
+are unsuitable for deciding startup payback during parameter estimation.
 
-Keep Stage 1 in draft. Native eight-worker timings are available at 32×32.
-16×16 is the largest mesh timed on both paths, and the largest mesh that
-fits the GPU remains unmeasured.
+Keep Stage 1 in draft. Measure both backends with reusable programs. Verify
+the native default field against the edited starting point and require each
+timed evaluation to produce a different temperature field. Report full-field
+timings separately from the complete center-observation fits. The largest
+mesh that fits the GPU remains unmeasured.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
