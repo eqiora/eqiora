@@ -1,9 +1,10 @@
 {
+  "benchmark_commit": "68c568984d65016e0c1e5fb2412ea78eda88087f",
   "host": "nvidia7",
   "cpu": "Intel Xeon Gold 6346",
-  "native_source_commit": "66f3a7ab709411f636630ee685c53a2032a980b6",
-  "eqiora_wheel_sha256": "1d8c8fac41d4e96f968cfbf35046f4f53eb19d43b27dd8c498d48db16f1539e1",
-  "native_extension_sha256": "ac227131222e3288938b788cf0532ac6ea1eb6736abefbf00cba1bae88450312",
+  "native_source_commit": "d42a30b10650b11d604caf30a20bc7a5f094d6be",
+  "eqiora_wheel_sha256": "c8956b277b3279f77d96ccc70f1a9b21706d3eceac648fa3b92475b103f827ae",
+  "native_extension_sha256": "415c3ac71b0d4a0d6ce80936971ed5c187f37e68634a584c353b1bc368f37ed2",
   "retained_program": [
     {
       "case": "A",
@@ -33,6 +34,7 @@
       "within_error_limits": true,
       "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
       "plan_identity": "094c99c38d4c08e236509bcacce3a646f387f08374608a06216f38ad01a963c4",
+      "max_temperature_change_from_cached_default_K": 0.00940389933981578,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7
@@ -86,17 +88,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 2.5944350610370748,
-      "cold_s": 0.004956296994350851,
+      "setup_s": 2.8608793689636514,
+      "cold_s": 2.515407837985549,
       "warm_s": [
-        0.004912304983008653,
-        0.0048878430388867855,
-        0.004787506011780351
+        2.3203083019470796,
+        2.4816169750411063,
+        2.3348445760202594
       ],
-      "time_to_first_result_s": 2.5993913580314256,
-      "warm_median_s": 0.0048878430388867855,
+      "time_to_first_result_s": 5.3762872069492005,
+      "warm_median_s": 2.3348445760202594,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 62894080
+      "peak_host_rss_bytes": 58290176
     },
     {
       "case": "A",
@@ -126,6 +128,7 @@
       "within_error_limits": true,
       "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
       "plan_identity": "843d8011b4d7d73432aba411d94c7cea12885548f75be9795f1a998eb4436e54",
+      "max_temperature_change_from_cached_default_K": 0.00940389933981578,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7
@@ -179,17 +182,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 2.9741264450130984,
-      "cold_s": 0.03528704697964713,
+      "setup_s": 2.927644864015747,
+      "cold_s": 2.8087464059935883,
       "warm_s": [
-        0.02028669702121988,
-        0.015615251963026822,
-        0.014069931989070028
+        2.8768568559898995,
+        2.8136904750135727,
+        2.8517810510238633
       ],
-      "time_to_first_result_s": 3.0094134919927455,
-      "warm_median_s": 0.015615251963026822,
+      "time_to_first_result_s": 5.736391270009335,
+      "warm_median_s": 2.8517810510238633,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 62386176
+      "peak_host_rss_bytes": 57491456
     },
     {
       "case": "A",
@@ -219,6 +222,7 @@
       "within_error_limits": true,
       "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
       "plan_identity": "8ae9de6c116f0fa1e9dfa32592f70c238f5e116b20c1e687bb41f74da1e7c097",
+      "max_temperature_change_from_cached_default_K": 0.00940389933981578,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7
@@ -272,17 +276,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 2.9800744599779136,
-      "cold_s": 0.027830192004330456,
+      "setup_s": 3.1807312360033393,
+      "cold_s": 2.8747041129972786,
       "warm_s": [
-        0.023958677949849516,
-        0.019575829966925085,
-        0.018926043005194515
+        2.9763810459990054,
+        2.8987429699627683,
+        2.890808088995982
       ],
-      "time_to_first_result_s": 3.007904651982244,
-      "warm_median_s": 0.019575829966925085,
+      "time_to_first_result_s": 6.055435349000618,
+      "warm_median_s": 2.8987429699627683,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 62103552
+      "peak_host_rss_bytes": 58413056
     },
     {
       "case": "B",
@@ -318,6 +322,7 @@
       "within_error_limits": true,
       "model_digest": "ea4c977e0b2d47e11abd017c8b471d1f8fb7f6aa1a07862fa541c0dbccfffb9a",
       "plan_identity": "6702c8a6e97e3cc9d864c7bd9e062013cca64dc355f30d62ce2511e10ba34701",
+      "max_temperature_change_from_cached_default_K": 0.01175502684412777,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7,
@@ -378,17 +383,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 4.462693965993822,
-      "cold_s": 0.015387433057185262,
+      "setup_s": 4.505751495948061,
+      "cold_s": 4.311252849001903,
       "warm_s": [
-        0.016587173973675817,
-        0.016800890036392957,
-        0.016001634008716792
+        4.561926238005981,
+        4.660782658029348,
+        3.992045702005271
       ],
-      "time_to_first_result_s": 4.478081399051007,
-      "warm_median_s": 0.016587173973675817,
+      "time_to_first_result_s": 8.817004344949964,
+      "warm_median_s": 4.561926238005981,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 62877696
+      "peak_host_rss_bytes": 58318848
     },
     {
       "case": "B",
@@ -424,6 +429,7 @@
       "within_error_limits": true,
       "model_digest": "ea4c977e0b2d47e11abd017c8b471d1f8fb7f6aa1a07862fa541c0dbccfffb9a",
       "plan_identity": "8a2e3814ee271e3b4accbb9801fc31c4e173cbfbc5b76265d1749843002f979f",
+      "max_temperature_change_from_cached_default_K": 0.01175502684412777,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7,
@@ -484,17 +490,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 4.782073843991384,
-      "cold_s": 0.063539358030539,
+      "setup_s": 5.220145503000822,
+      "cold_s": 4.847800533985719,
       "warm_s": [
-        0.052309404010884464,
-        0.05999849399086088,
-        0.060291759960819036
+        4.996744055999443,
+        4.967878664028831,
+        4.977597503981087
       ],
-      "time_to_first_result_s": 4.845613202021923,
-      "warm_median_s": 0.05999849399086088,
+      "time_to_first_result_s": 10.067946036986541,
+      "warm_median_s": 4.977597503981087,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 63066112
+      "peak_host_rss_bytes": 58351616
     },
     {
       "case": "B",
@@ -530,6 +536,7 @@
       "within_error_limits": true,
       "model_digest": "ea4c977e0b2d47e11abd017c8b471d1f8fb7f6aa1a07862fa541c0dbccfffb9a",
       "plan_identity": "71741fad4b4a8782d64bdb314647d8bb98f44160da90776bcdb83e6ef182dfe7",
+      "max_temperature_change_from_cached_default_K": 0.01175502684412777,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7,
@@ -590,17 +597,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 4.920971954998095,
-      "cold_s": 0.08982110500801355,
+      "setup_s": 4.8646633210009895,
+      "cold_s": 4.888974106987007,
       "warm_s": [
-        0.07025912799872458,
-        0.07081513496814296,
-        0.06834891298785806
+        4.934763108030893,
+        5.079205713002011,
+        4.870328869961668
       ],
-      "time_to_first_result_s": 5.010793060006108,
-      "warm_median_s": 0.07025912799872458,
+      "time_to_first_result_s": 9.753637427987996,
+      "warm_median_s": 4.934763108030893,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 61620224
+      "peak_host_rss_bytes": 58466304
     },
     {
       "case": "A",
@@ -630,6 +637,7 @@
       "within_error_limits": true,
       "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
       "plan_identity": "ce3168ab302aa2a1105e0f65e2230c3228044c6b6dc03f66da68b74d515e3891",
+      "max_temperature_change_from_cached_default_K": 0.00938220906590459,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7
@@ -683,17 +691,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 10.925068425945938,
-      "cold_s": 0.09047781099798158,
+      "setup_s": 11.232182005012874,
+      "cold_s": 11.51307052001357,
       "warm_s": [
-        0.06133203097851947,
-        0.06151565397158265,
-        0.06128716602688655
+        11.62826445203973,
+        11.024611451954115,
+        11.154529467981774
       ],
-      "time_to_first_result_s": 11.01554623694392,
-      "warm_median_s": 0.06133203097851947,
+      "time_to_first_result_s": 22.745252525026444,
+      "warm_median_s": 11.154529467981774,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 81403904
+      "peak_host_rss_bytes": 84303872
     },
     {
       "case": "B",
@@ -729,6 +737,7 @@
       "within_error_limits": true,
       "model_digest": "ea4c977e0b2d47e11abd017c8b471d1f8fb7f6aa1a07862fa541c0dbccfffb9a",
       "plan_identity": "8f04f17fd842fc81c6b3cb1b0aa474d895306b225a0c9c478a33d077f33c35d3",
+      "max_temperature_change_from_cached_default_K": 0.011727828390746708,
       "program_reused": true,
       "program_defaults": {
         "conductivity": 0.7,
@@ -789,17 +798,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 18.98595143703278,
-      "cold_s": 0.24367294303374365,
+      "setup_s": 19.683076569985133,
+      "cold_s": 20.013866009016056,
       "warm_s": [
-        0.21587051602546126,
-        0.21630840800935403,
-        0.21490711497608572
+        19.890411422005855,
+        19.623425831028726,
+        19.695855517988093
       ],
-      "time_to_first_result_s": 19.229624380066525,
-      "warm_median_s": 0.21587051602546126,
+      "time_to_first_result_s": 39.69694257900119,
+      "warm_median_s": 19.695855517988093,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 82100224
+      "peak_host_rss_bytes": 85000192
     }
   ],
   "recompile_each_call_control": [
@@ -830,100 +839,8 @@
       },
       "within_error_limits": true,
       "model_digest": "6f4d0d7e270f202794540cbb30ed41d02c51739fef32a15b63702a814ae3476d",
-      "plan_identity": "3c7a135f926cd52fb6dbc417a9f7259949f25ae95eb5494f951c89a62888af8d",
-      "program_reused": false,
-      "program_defaults": {
-        "conductivity": 1.0
-      },
-      "eqiora_version": "0.1.5",
-      "host": "nvidia7",
-      "affinity_cpu_count": 8,
-      "allowed_host_cpus": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "execution_provider": "eqiora.host.serial",
-      "placement": "host-serial",
-      "requested_workers": 1,
-      "plan_workers": 1,
-      "primal_adapters": [
-        "eqiora.host.serial"
-      ],
-      "jvp_adapters": [
-        "eqiora.host.serial"
-      ],
-      "linear_solve_receipts": {
-        "forward": {
-          "adapter": "eqiora.host.serial",
-          "workers": 1,
-          "verification_adapter": "eqiora.host.serial",
-          "verification_workers": 1
-        },
-        "conductivity": {
-          "adapter": "eqiora.host.serial",
-          "workers": 1,
-          "verification_adapter": "eqiora.host.serial",
-          "verification_workers": 1
-        }
-      },
-      "precision": "f64",
-      "temporal": "backward_euler",
-      "steps": 16,
-      "step_s": 0.03125,
-      "solver": "bicgstab",
-      "solver_backend": "eqiora.reference",
-      "solver_version": "0.1.5",
-      "preconditioner": "identity",
-      "reduction": "reproducible",
-      "rtol": 1e-12,
-      "atol": 1e-14,
-      "max_iterations": 1000,
-      "setup_s": 0.08743669796967879,
-      "cold_s": 2.5023305650101975,
-      "warm_s": [
-        2.174021059006918,
-        2.295042347977869,
-        2.5137105540488847
-      ],
-      "time_to_first_result_s": 2.5897672629798763,
-      "warm_median_s": 2.295042347977869,
-      "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 63295488
-    },
-    {
-      "case": "A",
-      "cells_per_axis": 16,
-      "free_vertices": 225,
-      "parameters": {
-        "conductivity": 1.0
-      },
-      "times_s": [
-        0.25,
-        0.5
-      ],
-      "max_abs_error_by_time": {
-        "temperature": [
-          5.767282254964812e-05,
-          0.00010600989554632179
-        ],
-        "conductivity": [
-          4.881716849407941e-05,
-          9.625394149336691e-05
-        ]
-      },
-      "max_abs_error_limits": {
-        "temperature": 0.0003125,
-        "conductivity": 0.000625
-      },
-      "within_error_limits": true,
-      "model_digest": "6f4d0d7e270f202794540cbb30ed41d02c51739fef32a15b63702a814ae3476d",
       "plan_identity": "345639295bd38de748dcb77e1aa14b55bbd073c392ac9f3e27d5c9234c603f96",
+      "max_temperature_change_from_cached_default_K": null,
       "program_reused": false,
       "program_defaults": {
         "conductivity": 1.0
@@ -977,123 +894,17 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 0.09439534798730165,
-      "cold_s": 2.8380928059923463,
+      "setup_s": 0.11319172097137198,
+      "cold_s": 2.8869782309629954,
       "warm_s": [
-        2.877037181984633,
-        2.94900422799401,
-        2.8885159710189328
+        2.8321686010458507,
+        2.84871423302684,
+        2.823011970031075
       ],
-      "time_to_first_result_s": 2.932488153979648,
-      "warm_median_s": 2.8885159710189328,
+      "time_to_first_result_s": 3.0001699519343674,
+      "warm_median_s": 2.8321686010458507,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 63299584
-    },
-    {
-      "case": "B",
-      "cells_per_axis": 16,
-      "free_vertices": 225,
-      "parameters": {
-        "conductivity": 1.0,
-        "slope": 0.5
-      },
-      "times_s": [
-        0.25,
-        0.5
-      ],
-      "max_abs_error_by_time": {
-        "temperature": [
-          0.00010481919201765777,
-          0.00017346407088325577
-        ],
-        "conductivity": [
-          1.8915802194357373e-05,
-          6.221682832951644e-05
-        ],
-        "slope": [
-          8.033714755341197e-05,
-          0.00011918288378584378
-        ]
-      },
-      "max_abs_error_limits": {
-        "temperature": 0.000390625,
-        "conductivity": 0.000625,
-        "slope": 0.0003125
-      },
-      "within_error_limits": true,
-      "model_digest": "68dfd39656f8f8ca06baadbfc1d448766ceea3164ed32cfb5bee4937b8b922a1",
-      "plan_identity": "05434e016c57a8d27783cd0301fa43b771140a9ddcc9f87f32f3beed014aa898",
-      "program_reused": false,
-      "program_defaults": {
-        "conductivity": 1.0,
-        "slope": 0.5
-      },
-      "eqiora_version": "0.1.5",
-      "host": "nvidia7",
-      "affinity_cpu_count": 8,
-      "allowed_host_cpus": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "execution_provider": "eqiora.host.serial",
-      "placement": "host-serial",
-      "requested_workers": 1,
-      "plan_workers": 1,
-      "primal_adapters": [
-        "eqiora.host.serial"
-      ],
-      "jvp_adapters": [
-        "eqiora.host.serial"
-      ],
-      "linear_solve_receipts": {
-        "forward": {
-          "adapter": "eqiora.host.serial",
-          "workers": 1,
-          "verification_adapter": "eqiora.host.serial",
-          "verification_workers": 1
-        },
-        "conductivity": {
-          "adapter": "eqiora.host.serial",
-          "workers": 1,
-          "verification_adapter": "eqiora.host.serial",
-          "verification_workers": 1
-        },
-        "slope": {
-          "adapter": "eqiora.host.serial",
-          "workers": 1,
-          "verification_adapter": "eqiora.host.serial",
-          "verification_workers": 1
-        }
-      },
-      "precision": "f64",
-      "temporal": "backward_euler",
-      "steps": 16,
-      "step_s": 0.03125,
-      "solver": "bicgstab",
-      "solver_backend": "eqiora.reference",
-      "solver_version": "0.1.5",
-      "preconditioner": "identity",
-      "reduction": "reproducible",
-      "rtol": 1e-12,
-      "atol": 1e-14,
-      "max_iterations": 1000,
-      "setup_s": 0.0887232119566761,
-      "cold_s": 4.3264631240163,
-      "warm_s": [
-        3.76822488399921,
-        4.079016542993486,
-        4.0534770639496855
-      ],
-      "time_to_first_result_s": 4.415186335972976,
-      "warm_median_s": 4.0534770639496855,
-      "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 63717376
+      "peak_host_rss_bytes": 56291328
     },
     {
       "case": "B",
@@ -1129,6 +940,7 @@
       "within_error_limits": true,
       "model_digest": "68dfd39656f8f8ca06baadbfc1d448766ceea3164ed32cfb5bee4937b8b922a1",
       "plan_identity": "ad3c2e0849f6e8503dd2073e7d5207230ffaabbc79453cf42d8a4bbcadefcaaf",
+      "max_temperature_change_from_cached_default_K": null,
       "program_reused": false,
       "program_defaults": {
         "conductivity": 1.0,
@@ -1189,17 +1001,450 @@
       "rtol": 1e-12,
       "atol": 1e-14,
       "max_iterations": 1000,
-      "setup_s": 0.1101710699731484,
-      "cold_s": 4.975251811032649,
+      "setup_s": 0.08454216597601771,
+      "cold_s": 4.791740611020941,
       "warm_s": [
-        4.792438783973921,
-        4.991337907034904,
-        4.861350287043024
+        5.078934504999779,
+        4.865831249975599,
+        4.880940020026173
       ],
-      "time_to_first_result_s": 5.0854228810057975,
-      "warm_median_s": 4.861350287043024,
+      "time_to_first_result_s": 4.876282776996959,
+      "warm_median_s": 4.880940020026173,
       "device_transfer_bytes": 0,
-      "peak_host_rss_bytes": 62476288
+      "peak_host_rss_bytes": 56823808
     }
-  ]
+  ],
+  "fit_comparison": {
+    "gpu_experiment_commit": "af2d493cba679426c857df9c33ed61626a4b9839",
+    "gpu_persistent_compilation_cache_enabled": true,
+    "passed": [
+      {
+        "case": "A",
+        "placement": "JIDA/cuDSS",
+        "elapsed_s": 36.72,
+        "peak_host_kib": 1102544,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.94479786
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.05520214
+            ],
+            "objective_evaluations": 3,
+            "jvps": 3
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98622565
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.01377435
+            ],
+            "objective_evaluations": 3,
+            "jvps": 3
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99655641
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.00344359
+            ],
+            "objective_evaluations": 11,
+            "jvps": 11
+          }
+        ]
+      },
+      {
+        "case": "B",
+        "placement": "JIDA/cuDSS",
+        "elapsed_s": 43.12,
+        "peak_host_kib": 1159984,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.93739444,
+              0.4904294
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.06260556,
+              0.0095706
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98435572,
+              0.49766637
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.01564428,
+              0.00233363
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.9960874,
+              0.49942041
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.0039126,
+              0.00057959
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6
+          }
+        ]
+      },
+      {
+        "case": "A",
+        "placement": "native",
+        "elapsed_s": 30.68,
+        "peak_host_kib": 95348,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.94483122
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.05516878
+            ],
+            "objective_evaluations": 4,
+            "jvps": 4,
+            "first_evaluation_s": 0.231957,
+            "fit_elapsed_s": 0.754932
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98623388
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.01376612
+            ],
+            "objective_evaluations": 3,
+            "jvps": 3,
+            "first_evaluation_s": 0.700166,
+            "fit_elapsed_s": 2.011321
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99655856
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.00344144
+            ],
+            "objective_evaluations": 11,
+            "jvps": 11,
+            "first_evaluation_s": 2.50477,
+            "fit_elapsed_s": 27.473051
+          }
+        ],
+        "steps": 16,
+        "workers": 1
+      },
+      {
+        "case": "B",
+        "placement": "native",
+        "elapsed_s": 70.11,
+        "peak_host_kib": 108636,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.93643621,
+              0.49167946
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.06356379,
+              0.00832054
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "first_evaluation_s": 1.024675,
+            "fit_elapsed_s": 3.429754
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98336705,
+              0.49897463
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.01663295,
+              0.00102537
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "first_evaluation_s": 4.593386,
+            "fit_elapsed_s": 12.518842
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99509081,
+              0.50074398
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.00490919,
+              0.00074398
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "first_evaluation_s": 18.083853,
+            "fit_elapsed_s": 53.813105
+          }
+        ],
+        "steps": 64,
+        "workers": 1
+      },
+      {
+        "case": "A",
+        "placement": "native",
+        "elapsed_s": 35.63,
+        "peak_host_kib": 88464,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.94483122
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.05516878
+            ],
+            "objective_evaluations": 4,
+            "jvps": 4,
+            "first_evaluation_s": 0.377267,
+            "fit_elapsed_s": 1.285367
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98623388
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.01376612
+            ],
+            "objective_evaluations": 3,
+            "jvps": 3,
+            "first_evaluation_s": 0.838526,
+            "fit_elapsed_s": 2.418914
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99655856
+            ],
+            "truth": [
+              1.0
+            ],
+            "absolute_errors": [
+              0.00344144
+            ],
+            "objective_evaluations": 11,
+            "jvps": 11,
+            "first_evaluation_s": 2.977127,
+            "fit_elapsed_s": 31.482968
+          }
+        ],
+        "steps": 16,
+        "workers": 8
+      },
+      {
+        "case": "B",
+        "placement": "native",
+        "elapsed_s": 79.32,
+        "peak_host_kib": 106112,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.93643621,
+              0.49167946
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.06356379,
+              0.00832054
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "first_evaluation_s": 1.727006,
+            "fit_elapsed_s": 5.174681
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98336705,
+              0.49897463
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.01663295,
+              0.00102537
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "first_evaluation_s": 5.332896,
+            "fit_elapsed_s": 15.768209
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99509081,
+              0.50074398
+            ],
+            "truth": [
+              1.0,
+              0.5
+            ],
+            "absolute_errors": [
+              0.00490919,
+              0.00074398
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "first_evaluation_s": 19.219767,
+            "fit_elapsed_s": 57.960134
+          }
+        ],
+        "steps": 64,
+        "workers": 8
+      }
+    ],
+    "native_fixed_16_step_refinement": {
+      "case": "B",
+      "placement": "native",
+      "elapsed_s": 22.52,
+      "peak_host_kib": 94100,
+      "grids": [
+        {
+          "cells_per_axis": 4,
+          "estimate": [
+            0.93361101,
+            0.49531075
+          ],
+          "truth": [
+            1.0,
+            0.5
+          ],
+          "absolute_errors": [
+            0.06638899,
+            0.00468925
+          ],
+          "objective_evaluations": 4,
+          "jvps": 8,
+          "first_evaluation_s": 0.670924,
+          "fit_elapsed_s": 1.977374
+        },
+        {
+          "cells_per_axis": 8,
+          "estimate": [
+            0.98041312,
+            0.5028526
+          ],
+          "truth": [
+            1.0,
+            0.5
+          ],
+          "absolute_errors": [
+            0.01958688,
+            0.0028526
+          ],
+          "objective_evaluations": 3,
+          "jvps": 6,
+          "first_evaluation_s": 1.570498,
+          "fit_elapsed_s": 4.544572
+        },
+        {
+          "cells_per_axis": 16,
+          "estimate": [
+            0.99210558,
+            0.50468262
+          ],
+          "truth": [
+            1.0,
+            0.5
+          ],
+          "absolute_errors": [
+            0.00789442,
+            0.00468262
+          ],
+          "objective_evaluations": 3,
+          "jvps": 6,
+          "first_evaluation_s": 5.368328,
+          "fit_elapsed_s": 15.601467
+        }
+      ],
+      "steps": 16,
+      "workers": 8,
+      "refinement_status": "refinement_failure"
+    }
+  }
 }

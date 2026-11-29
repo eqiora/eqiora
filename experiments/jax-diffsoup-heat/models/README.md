@@ -90,11 +90,12 @@ requires separate instrumentation.
 
 To check parameter recovery, run the same center-temperature fit as the
 JAX backend. The optimizer holds one native program while changing the
-parameters. This command checks that each parameter error falls on every
-mesh refinement and finishes within 5% of its generating value.
+parameters. The checks require each parameter error to fall on every
+mesh refinement and finish within 5% of its generating value. To time the
+complete processes as in the comparison, run these commands from the experiment
+directory.
 
 ```sh
-for case in A B; do
-    taskset -c 0-7 python fit.py "$case" --cells 4 8 16 --linear native --workers 8 --steps 64
-done
+/usr/bin/time -f 'elapsed_s=%e peak_host_kib=%M' taskset -c 0-7 python fit.py A --cells 4 8 16 --linear native --workers 8 --steps 16
+/usr/bin/time -f 'elapsed_s=%e peak_host_kib=%M' taskset -c 0-7 python fit.py B --cells 4 8 16 --linear native --workers 8 --steps 64
 ```
