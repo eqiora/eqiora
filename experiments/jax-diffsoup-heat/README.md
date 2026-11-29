@@ -28,12 +28,11 @@ while the workload fits on the selected device and host. Record mesh size,
 precision, solver and tolerances, achieved errors, CPU thread count, cold
 and warm solve-plus-gradient time, host/device transfers, and peak memory.
 Synchronize outputs before stopping each timer. Compare with native CPU
-threads at matched error. GPU speed counts toward adoption only if the warm
-GPU run is faster on the largest measured common mesh. Divide extra startup
-time by warm time saved per solve and compare that break-even count with the
-actual number of solves in the parameter fit. Record a failure when the
-native CPU path cannot reach a comparable error or the comparison runs out
-of resources. Each result applies to its measured workload.
+threads at matched error on the largest mesh that fits the GPU. If time,
+host memory or native accuracy stops the comparison earlier, report that
+limit and keep the GPU speed criterion open. Compare the estimated number
+of evaluations needed to recover GPU startup time with the actual number
+in the parameter fit.
 
 ## Reproduce the CPU checks
 
@@ -202,9 +201,25 @@ after a model edit. Its millisecond timings included a cached forward
 trajectory. The corrected comparison checks the cached and timed fields
 directly. [Original GPU measurements and native rebuild control](cpu-gpu-16-measurements.json)
 
-At 32×32 both eight-worker native runs passed for 961 interior vertices.
-Warm medians were 11.15 s (A) and 19.70 s (B). The largest mesh timed on
-both paths is 16×16. The GPU capacity limit remains unmeasured.
+### Native performance on larger meshes
+
+Each entry is the median of three warm calls for the full temperature field
+and all parameter gradients. Both worker counts used the same eight logical
+CPUs, 16 time steps and accuracy limits as the 16×16 runs.
+
+| Mesh | Interior vertices | A, 1 worker (s) | A, 8 workers (s) | B, 1 worker (s) | B, 8 workers (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 32×32 | 961 | 9.81 | 11.15 | 16.28 | 19.70 |
+| 64×64 | 3,969 | 37.28 | 43.94 | 67.61 | 74.81 |
+
+One worker finished sooner than eight on all three meshes for both models.
+The linear solves and their residual checks used the requested workers.
+These wall times cover the entire evaluation, including serial assembly.
+The largest mesh timed on both CPU and GPU is 16×16. The largest mesh the
+GPU can fit remains unknown.
+
+![Median and range of three native CPU solve and gradient timings for 1 and 8 workers on each mesh.](native-cpu-scaling.png)
+
 [Native samples, errors, worker counts and memory](native-program-measurements.json)
 · [Original 32×32 rebuild control](native-32-measurements.json)
 · [Reproduce the native timing](models/README.md#native-cpu-timing)
