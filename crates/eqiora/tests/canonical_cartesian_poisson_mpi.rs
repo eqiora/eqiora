@@ -472,7 +472,7 @@ fn rotated_cyclic_partition(
     let complete = system.to_complete().unwrap();
     let dimension = NonZeroUsize::new(complete.rows()).expect("Cartesian algebra is nonempty");
     let owners = (0..dimension.get())
-        .map(|global| PartitionId::new((global + 1) % partitions.get()))
+        .map(|global| PartitionId::new((global + 1) % partitions))
         .collect();
     let partition = Partition::new(
         GlobalVectorSpace::new(dimension, ScalarType::F64),
