@@ -10,7 +10,19 @@ use pyo3::prelude::*;
     skip_from_py_object
 )]
 #[derive(Debug)]
-pub(crate) struct PyResolvedExecution;
+pub(crate) struct PyResolvedExecution {
+    provider: eqiora::solver::ExecutionProvider,
+    workers: usize,
+}
+
+impl PyResolvedExecution {
+    pub(super) fn from_plan(plan: &eqiora_numerics::ResolvedCommonPlan) -> Self {
+        let (provider, workers) = plan
+            .linear_execution_provider()
+            .unwrap_or((eqiora::solver::SERIAL_EXECUTION_PROVIDER, 1));
+        Self { provider, workers }
+    }
+}
 
 #[pymethods]
 impl PyResolvedExecution {
@@ -28,21 +40,30 @@ impl PyResolvedExecution {
     }
     #[getter]
     const fn provider(&self) -> &'static str {
-        eqiora::solver::SERIAL_EXECUTION_PROVIDER.id().as_str()
+        self.provider.id().as_str()
     }
     #[getter]
     const fn provider_version(&self) -> &'static str {
-        eqiora::solver::SERIAL_EXECUTION_PROVIDER.implementation_version()
+        self.provider.implementation_version()
     }
     #[getter]
     const fn placement(&self) -> &'static str {
-        "host-serial"
+        if self.workers == 1 {
+            "host-serial"
+        } else {
+            "host-threaded"
+        }
     }
     #[getter]
     const fn workers(&self) -> usize {
-        1
+        self.workers
     }
-    fn __repr__(&self) -> &'static str {
-        "ResolvedExecution(provider='eqiora.host.serial', placement='host-serial', workers=1)"
+    fn __repr__(&self) -> String {
+        format!(
+            "ResolvedExecution(provider='{}', placement='{}', workers={})",
+            self.provider(),
+            self.placement(),
+            self.workers
+        )
     }
 }

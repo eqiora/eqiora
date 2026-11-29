@@ -321,6 +321,8 @@ pub(super) fn resolve_plan(
         .as_ref()
         .and_then(eqiora_numerics::CommonTemporalPolicy::as_ode)
         .map(time_backend);
+    let backend = host_backend::requested_backend(&solve_native)
+        .map_err(|diagnostic| validation_error(py, &[diagnostic]))?;
     let native = eqiora_numerics::ResolvedCommonPlan::resolve(
         model_ref.artifact(),
         owner,
@@ -328,7 +330,7 @@ pub(super) fn resolve_plan(
         solve_native,
         scaling.map(eqiora_numerics::CommonScalingRequest::Incompressible),
         temporal_native,
-        &FaerLinearSolver,
+        backend.as_ref(),
         available_time_backend,
         model_ref
             .authored_formulation_projection()
