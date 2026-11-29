@@ -47,8 +47,8 @@ impl PyResolvedExecution {
         self.provider.implementation_version()
     }
     #[getter]
-    const fn placement(&self) -> &'static str {
-        if self.workers == 1 {
+    fn placement(&self) -> &'static str {
+        if self.provider == eqiora::solver::SERIAL_EXECUTION_PROVIDER {
             "host-serial"
         } else {
             "host-threaded"
