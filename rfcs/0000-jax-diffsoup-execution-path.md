@@ -402,9 +402,11 @@ strict before-fit-end condition at 16×16. Actual times for the complete
 on GPU for A, and 79.32 s versus 43.12 s for B. The B fit used 64 native
 time steps to pass refinement. Full-field timings used 16 steps.
 
-Keep Stage 1 in draft. Native timings are available at 32×32. The largest
-mesh timed on both backends is 16×16, and the GPU capacity limit remains
-unmeasured.
+One native worker also gave shorter warm times than eight at 32×32 and
+64×64 for both models. Both worker counts met the same accuracy limits
+through 3,969 interior vertices. The largest mesh timed on both backends
+is 16×16. Keep Stage 1 in draft until the GPU capacity and startup
+criteria can be evaluated together.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
