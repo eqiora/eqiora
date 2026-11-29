@@ -72,16 +72,22 @@ enum NativeWorkerOutcome {
 pub(crate) fn resolved_linear_backend(
     provider: SolverProvider,
 ) -> Result<&'static dyn LinearSolverBackend, Vec<Diagnostic>> {
+    serial_solver(provider).map_err(|diagnostic| vec![diagnostic])
+}
+
+pub(crate) fn serial_solver(
+    provider: SolverProvider,
+) -> Result<&'static dyn LinearSolverBackend, Diagnostic> {
     let _setup = setup_phase("backend_resolution").entered();
     if provider == FAER_SOLVER_PROVIDER {
         Ok(&FaerLinearSolver)
     } else if provider == REFERENCE_SOLVER_PROVIDER {
         Ok(&REFERENCE_LINEAR_SOLVER)
     } else {
-        Err(vec![Diagnostic::error(
+        Err(Diagnostic::error(
             codes::INVALID_REALIZATION,
             "execution rejected a solver provider outside the resolved common Plan",
-        )])
+        ))
     }
 }
 
