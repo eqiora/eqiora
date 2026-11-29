@@ -1,6 +1,7 @@
 """Fit the authored material parameters to two manufactured temperature observations."""
 
 import argparse
+from time import perf_counter
 
 import numpy as np
 from models.reference import require_refinement, temperature_and_gradient
@@ -36,7 +37,7 @@ def jax_measurement(case, cells, linear):
 
 def native_measurement(case, cells, workers, steps):
     import eqiora
-    from models.native import check_receipts, material_defaults, resolve_model
+    from models.native import check_program_default, check_receipts, material_defaults, resolve_model
 
     if steps < 2 or steps % 2:
         raise ValueError("native steps must be positive and even to return both observations")
@@ -56,6 +57,7 @@ def native_measurement(case, cells, workers, steps):
         plan, inputs=[model.parameter(name) for name in names], outputs=[field],
         state=eqiora.State.initial(plan), steps=steps, output_steps=(steps // 2, steps),
     )
+    check_program_default(program, initial.values())
     provider = "eqiora.rayon" if workers > 1 else "eqiora.host.serial"
     np.testing.assert_allclose(program.outputs[0].sample_times_s, ts, rtol=0,
                                atol=steps * np.finfo(float).eps)
@@ -72,6 +74,7 @@ def native_measurement(case, cells, workers, steps):
 
 
 def fit(case, cells, linear, *, finest, workers=None, steps=None):
+    start = perf_counter()
     if linear == "native":
         true, ts, measure_point = native_measurement(case, cells, 1 if workers is None else workers,
                                                     64 if steps is None else steps)
@@ -83,14 +86,17 @@ def fit(case, cells, linear, *, finest, workers=None, steps=None):
 
     # SciPy requests the residual and Jacobian separately at the same point.
     cached = None
+    first_evaluation_s = None
     directional_solves = 0
 
     def evaluate(theta):
-        nonlocal cached, directional_solves
+        nonlocal cached, directional_solves, first_evaluation_s
         if cached is None or not np.array_equal(theta, cached[0]):
             y, jac = measure_point(theta)
             cached = theta.copy(), y - target, jac
             directional_solves += len(theta)
+            if first_evaluation_s is None:
+                first_evaluation_s = perf_counter() - start
         return cached
 
     result = least_squares(
@@ -109,7 +115,8 @@ def fit(case, cells, linear, *, finest, workers=None, steps=None):
     error = abs(result.x - true)
     print(
         f"{case} {cells}x{cells}: estimate={result.x} truth={true} errors={error} "
-        f"objective_evaluations={result.nfev} directional_solves={directional_solves}",
+        f"objective_evaluations={result.nfev} directional_solves={directional_solves} "
+        f"first_evaluation_s={first_evaluation_s:.6f} fit_elapsed_s={perf_counter() - start:.6f}",
         flush=True,
     )
     if not np.isfinite(error).all() or (finest and np.any(error > 0.05 * abs(true))):

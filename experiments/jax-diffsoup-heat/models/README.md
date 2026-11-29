@@ -59,8 +59,10 @@ program. This requires a fresh forward trajectory at a point distinct from
 the cached default. The call then applies one unit JVP per parameter and
 copies the interior temperatures and tangents to host arrays.
 
-The JSON separates setup, the first evaluation and subsequent evaluations
-and records both the program defaults and the measured parameters. Peak RSS
+After timing, the benchmark compares the cached field with an explicit solve at
+the starting parameters. It also checks that the timed field differs from that
+cached field. The JSON records the maximum temperature change, setup, the first
+evaluation at the generating point and subsequent evaluations. Peak RSS
 covers the whole process. Use `--recompile-each-call` to reproduce the
 control that builds a program at the generating parameters on every call.
 

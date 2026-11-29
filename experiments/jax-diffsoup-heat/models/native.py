@@ -54,6 +54,16 @@ def resolve_model(
     return model, plan
 
 
+def check_program_default(program, expected_parameters):
+    """Verify the cached primal against the requested fit starting point."""
+    import numpy as np
+
+    cached = program.primal().output[0]
+    explicit = program.evaluate(tuple(expected_parameters)).primal().output[0]
+    np.testing.assert_array_equal(cached, explicit, err_msg="program default differs from model edit")
+    return cached
+
+
 def check_receipts(results, names, steps, provider, workers):
     """Check the producer and verifier of every forward and derivative step."""
     summary = {}

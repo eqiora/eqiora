@@ -20,5 +20,6 @@ def test_default_benchmark_reuses_one_program_at_a_nondefault_point(monkeypatch,
     compile_program.assert_called_once()
     report = json.loads(capsys.readouterr().out)
     assert report["program_defaults"] != report["parameters"]
+    assert report["max_temperature_change_from_cached_default_K"] > 0
     assert report["within_error_limits"]
     assert len(report["warm_s"]) == 2

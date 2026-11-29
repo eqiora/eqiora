@@ -11,7 +11,7 @@ from time import perf_counter
 
 import eqiora
 import numpy as np
-from native import check_receipts, material_defaults, resolve_model
+from native import check_program_default, check_receipts, material_defaults, resolve_model
 from reference import temperature_and_gradient
 
 
@@ -97,6 +97,13 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None, reu
     if not np.isfinite(errors).all():
         raise ArithmeticError("Non-finite native temperature or parameter sensitivity")
 
+    default_temperature_change = None
+    if retained is not None:
+        default = check_program_default(retained, default_values)
+        default_temperature_change = float(abs(default[:, free] - observed[0]).max())
+        if not np.isfinite(default_temperature_change) or default_temperature_change == 0:
+            raise ArithmeticError("timed temperatures coincide with the cached default trajectory")
+
     labels = ("temperature", *names)
     affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None
     solve = plan.solve
@@ -107,6 +114,7 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None, reu
         "max_abs_error_limits": dict(zip(labels, limits.tolist(), strict=True)),
         "within_error_limits": bool((errors <= limits[:, None]).all()),
         "model_digest": model.digest, "plan_identity": plan_identity,
+        "max_temperature_change_from_cached_default_K": default_temperature_change,
         "program_reused": reuse_program, "program_defaults": dict(zip(names, default_values, strict=True)),
         "eqiora_version": eqiora.__version__, "host": platform.node(),
         "affinity_cpu_count": len(affinity) if affinity is not None else None, "allowed_host_cpus": affinity,
