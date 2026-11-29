@@ -19,7 +19,7 @@ impl LinearSolverBackend<Complex64> for ThreadedLinearSolver<'_> {
     }
 
     fn default_execution(&self) -> ExecutionReport {
-        RayonLinearExecution { pool: self.pool }.report()
+        RayonLinearExecution { pool: &self.pool }.report()
     }
 
     fn solve_with_execution(
@@ -40,6 +40,6 @@ impl LinearSolverBackend<Complex64> for ThreadedLinearSolver<'_> {
             problem.scalar_type(),
             problem.properties(),
         )?;
-        backend.solve_with_execution(problem, plan, &RayonLinearExecution { pool: self.pool })
+        backend.solve_with_execution(problem, plan, &RayonLinearExecution { pool: &self.pool })
     }
 }
