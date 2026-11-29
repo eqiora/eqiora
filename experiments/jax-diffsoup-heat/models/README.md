@@ -41,9 +41,15 @@ both Parameters. Multiple positions at only one time give proportional rows.
 ## Native CPU timing
 
 Use a release build of the experiment checkout for performance comparisons.
-Run each case and mesh in a fresh process, for example
-`python models/benchmark.py B --cells 8 --steps 8 --repeats 3` from the
-experiment directory. The JSON gives one maximum nodal error per quantity at
+Run each case and mesh in a fresh process from the experiment directory.
+For example, to reproduce the CPU affinity of the 16 × 16 GPU comparison on Linux,
+run the following command.
+
+```sh
+taskset -c 0-7 python models/benchmark.py B --cells 16 --steps 16 --workers 8 --repeats 3
+```
+
+The JSON gives one maximum nodal error per quantity at
 each of 0.25 and 0.5 s, over the interior Q1 vertices used by the JAX check.
 Inputs come from the native model's bound Parameter values.
 
@@ -64,13 +70,15 @@ or workload-specific budgets. Any budget miss outputs the errors and
 exits with status 1. Adjust the native step count to reach the targets and
 check both lanes against the same budgets at both times.
 
-Every forward and derivative solve on the 4 × 4 and 8 × 8 meshes reported
-`eqiora.host.serial` and one plan worker, including with
-`RAYON_NUM_THREADS=4`. The Python linear-solve policy exposes no worker option.
+Use `--workers N` to set the linear solver's worker count. Omitting the
+option or passing 1 selects the serial provider. Larger counts select a
+run-owned Rayon pool. Each sample checks the resolved plan's placement and
+worker count and the producer and verification reports for every forward
+and derivative linear solve. A missing step, unexpected provider or different
+worker count fails the run. The JSON records the process CPU affinity and the
+validated placement for the forward solve and each Parameter's JVP.
 
-A Rust probe reopened each 4 × 4 plan and requested the same model, mesh,
-spatial method, time step and linear solver with a run-owned Rayon pool.
-Both models returned `EQ0807` during plan resolution at one and four Rayon
-workers. The [scalar spatial policy check](../../../crates/eqiora-numerics/src/numerical_admission/native/recognition.rs)
-requires the serial execution provider and one worker. These serial runs
-leave the RFC's comparison with native CPU threads open.
+Elapsed times also include equation assembly and trajectory differentiation.
+The receipts identify the adapter and worker-pool size for each linear solve
+and its convergence check. Measuring element assembly or worker utilization
+requires separate instrumentation.
