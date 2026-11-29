@@ -223,8 +223,10 @@ class Linear:
 
     Give an ``objective`` with an optional explicit ``preconditioner``, or give all of
     ``algorithm``, ``preconditioner``, ``reduction``, and ``provider``. Partial
-    or mixed settings are rejected before resolution. For real scalar Q1 backward
-    Euler, an exact reference solver can use multiple host workers.
+    or mixed settings are rejected before resolution. For a real scalar field
+    on a fixed 2D Cartesian Q1 mesh with backward Euler, pass, for example,
+    ``workers=4`` with a reproducible reference solver to thread its linear
+    solves. The default is one serial worker. Element assembly runs serially.
 
     Authority: ``crates/eqiora-python/src/common_plan/policy.rs::PyLinear``.
     """
