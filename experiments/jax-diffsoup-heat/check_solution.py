@@ -15,6 +15,9 @@ from solver import make_heat_solve
 
 
 def observation(case, cells, linear):
+    device = jax.devices()[0]
+    if device.platform != {"klu": "cpu", "cudss": "gpu"}[linear]:
+        raise RuntimeError(f"{linear} cannot run on {device}")
     model, plan = resolve_model(case, cells=cells, step_s=0.125)
     export = plan._experimental_jax_heat_export()
     residual = HeatResidual(export)

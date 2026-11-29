@@ -257,6 +257,9 @@ The following wall times cover a whole Python process fitting 4×4, 8×8 and
 observations and recovery criteria. Each entry is one run on the shared host.
 The GPU fits ran with a persistent JAX compilation cache enabled after the
 solution checks. The separate full-field GPU benchmark disabled that cache.
+The current fit command disables the disk cache and reports the solver
+device for each mesh. Compiled code can still be reused within the running
+process, including later evaluations at the same mesh size.
 
 | Complete three-mesh fit | Native, 1 worker (s) | Native, 8 workers (s) | GPU (s) |
 | --- | ---: | ---: | ---: |

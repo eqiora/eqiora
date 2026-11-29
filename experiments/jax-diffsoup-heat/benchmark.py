@@ -61,8 +61,6 @@ def benchmark(case, cells, linear, repeats):
     with monitor_device(linear, report):
         start = perf_counter()
         device = jax.devices()[0]
-        if device.platform != {"klu": "cpu", "cudss": "gpu"}[linear]:
-            raise RuntimeError(f"{linear} cannot be benchmarked on {device}")
         run, theta, xy, ts = observation(case, cells, linear)
         directional = jax.jit(lambda p, d: jax.jvp(run, (p,), (d,), has_aux=True))
         directions = np.eye(len(theta))

@@ -11,9 +11,17 @@ from scipy.optimize import least_squares
 
 def jax_measurement(case, cells, linear):
     import jax
+
+    # Charge compilation to this fit even when earlier solution checks used a disk cache.
+    jax.config.update("jax_enable_compilation_cache", False)
     from check_solution import observation
 
     run, true, xy, ts = observation(case, cells, linear)
+    print(
+        f"{case} {cells}x{cells}: JIDA/{linear} device={jax.devices()[0].device_kind} "
+        f"persistent_compilation_cache_enabled={jax.config.jax_enable_compilation_cache}",
+        flush=True,
+    )
     center = np.flatnonzero((xy == (0.5, 0.5)).all(axis=1)).item()
 
     def measure(theta):
