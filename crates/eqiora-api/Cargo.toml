@@ -9,7 +9,6 @@ rust-version.workspace = true
 
 [features]
 default = []
-rayon = ["dep:eqiora-backend-rayon"]
 project-filesystem = ["dep:cap-fs-ext", "dep:cap-std", "eqiora-package/filesystem", "dep:rustix", "dep:toml"]
 xdmf = ["dep:eqiora-io-xml"]
 hdf5 = ["xdmf", "dep:eqiora-io-hdf5"]
@@ -25,7 +24,6 @@ eqiora-compiler = { workspace = true }
 eqiora-core = { workspace = true }
 eqiora-differentiation = { workspace = true }
 eqiora-execution = { workspace = true }
-eqiora-backend-rayon = { workspace = true, optional = true }
 eqiora-graph = { workspace = true }
 eqiora-io-xml = { workspace = true, optional = true }
 eqiora-io-hdf5 = { workspace = true, optional = true }
