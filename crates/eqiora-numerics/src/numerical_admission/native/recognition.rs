@@ -359,6 +359,50 @@ fn lower_scalar_typed<S: crate::spatial_expression::Coefficient>(
     )
 }
 
+impl RecognizedNativeAdmission {
+    /// The original canonical real CSR and its step sensitivities support the
+    /// same host executor. Region assembly keeps its own reference provenance.
+    pub(super) fn supports_threaded_transient_q1(
+        &self,
+        spatial: &NativeSpatialPolicy,
+        discretizations: &[eqiora_realization::DomainFieldDiscretization],
+        temporal: Option<&CommonTemporalPolicy>,
+        nonlinear: Option<NonlinearSolvePlan>,
+    ) -> bool {
+        let (
+            RecognizedNativeModel::Spatial(equations),
+            NativeMeshResources::Cartesian { .. },
+            NativeSpatialPolicy::FiniteElement(_),
+        ) = (&self.recognized, &self.resources, spatial)
+        else {
+            return false;
+        };
+        let [region] = equations.regions.as_slice() else {
+            return false;
+        };
+        let form = &region.form;
+        let [(_, field)] = form.fields() else {
+            return false;
+        };
+        field.scalar_domain() == eqiora_core::ScalarDomain::Real
+            && field.shape().is_scalar()
+            && equations.interfaces.is_empty()
+            && form.dimension() == 2
+            && form.motion().is_none()
+            && form.kinematics().is_empty()
+            && !form.is_nonlinear()
+            && form.is_transient()
+            && nonlinear.is_none()
+            && temporal
+                .and_then(CommonTemporalPolicy::as_backward_euler)
+                .is_some()
+            && discretizations
+                .iter()
+                .flat_map(|d| d.field_spaces())
+                .all(|f| f.space() == Space::continuous_lagrange(std::num::NonZeroU16::MIN))
+    }
+}
+
 pub(crate) fn require_policy_compatibility(
     properties: LinearOperatorProperties,
     linear: &NativeLinearPolicy,
@@ -370,7 +414,9 @@ pub(crate) fn require_policy_compatibility(
     let placement_supported = if linear.execution == SERIAL_EXECUTION_PROVIDER {
         linear.workers == NonZeroUsize::MIN
     } else {
-        parallel_host && linear.solver.reduction() == ReductionPolicy::Reproducible
+        parallel_host
+            && scalar_domain == eqiora_core::ScalarDomain::Real
+            && linear.solver.reduction() == ReductionPolicy::Reproducible
     };
     if linear.scalar_domain != scalar_domain
         || !linear.planning_audit_is_coherent()
