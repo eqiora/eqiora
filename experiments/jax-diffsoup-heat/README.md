@@ -172,20 +172,45 @@ copying the output fields and gradients back to the host.
 | A | 1.33 | 10.35 | 0.0355 | 0.0373 | 979 | 672 |
 | B | 1.54 | 12.39 | 0.0925 | 0.0941 | 1007 | 672 |
 
-Against the **serial** native times above, the estimated startup cost
-breaks even at five full parameter evaluations for A and four for B.
-This uses setup plus first call plus `(evaluations − 1) × warm time` for
-each path. One evaluation includes all parameter directions. At 16×16
-the actual fits took 11 evaluations for A (11 directions) and three for B
-(six directions). The fit for A clears that estimate. The fit for B falls
-short. The fit returns
-only center temperatures, so the estimate uses the full-field benchmark
-as a proxy for its workload.
+### Matched native CPU comparison
 
-The [native placement check](models/README.md#native-cpu-timing) explains
-why a multicore Rust baseline is unavailable for these heat plans. The GPU
-timings cover 16×16. The RFC's largest-mesh speed comparison and compile-cost
-comparison against native CPU threads remain open.
+The native release ran the same models on the same Xeon, with CPU affinity
+0–7 and a fresh process per row. Each calculation returned the temperatures
+and all conductivity derivatives at 225 interior vertices at 0.25 and 0.5 s.
+All rows met the same analytic error budgets at both times. The native path
+used 16 backward-Euler steps and reproducible BiCGSTAB. The GPU used
+adaptive JIDA/cuDSS. The time includes finite element assembly on the CPU
+path and copying the returned fields to the host on the GPU path.
+
+| Model | CPU workers | Setup (s) | First solve + gradients (s) | Warm median (s) | Peak host RSS (MiB) | GPU warm speed ratio | GPU break-even (evaluations) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 1 | 0.067 | 3.214 | 2.792 | 70.7 | 74.8× | 5 |
+| A | 4 | 0.068 | 3.028 | 3.336 | 70.0 | 89.4× | 4 |
+| A | 8 | 0.097 | 3.623 | 3.435 | 69.7 | 92.0× | 4 |
+| B | 1 | 0.054 | 5.703 | 5.360 | 69.9 | 56.9× | 3 |
+| B | 4 | 0.065 | 5.900 | 6.206 | 69.4 | 65.9× | 3 |
+| B | 8 | 0.064 | 6.149 | 6.010 | 69.3 | 63.8× | 3 |
+
+One CPU worker was fastest for both models at this size. Each threaded
+forward solve, sensitivity solve and solver residual check reported the
+requested Rayon pool size at every step. Element assembly and independent
+acceptance checks ran serially. All three native placements produced
+identical maximum errors at both times. All timings are observations on
+a shared host. [Per-run times, errors, placements and memory](cpu-gpu-16-measurements.json)
+
+![Median transfer-inclusive solve and gradient times at 16 by 16, in seconds, for one, four and eight native workers and one GPU.](cpu-gpu-16-timing.png)
+
+Break-even is the first integer number of evaluations at which the GPU's
+total time is at most the CPU's. Each total includes setup, the first call
+and one warm median for each subsequent evaluation. With eight workers this
+gives four evaluations for A and three for B. The fits used 11 and three
+evaluations respectively. A clears the RFC's requirement to recover startup
+cost *before* the last evaluation. B reaches estimated parity at the length
+of its fit. The fits return center temperatures, so applying the full-field
+benchmark to them is an estimate. The speed ratio compares warm times only.
+
+The largest mesh timed on both paths so far is 16×16. The device-fit limit
+remains unmeasured. [Reproduce the native timing](models/README.md#native-cpu-timing)
 
 ## Adapter size and upstream API
 
