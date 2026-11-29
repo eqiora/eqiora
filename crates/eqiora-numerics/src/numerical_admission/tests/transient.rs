@@ -134,6 +134,8 @@ public component AffineStorage(
         assert!((actual - expected).abs() < 1e-9, "{actual} != {expected}");
     }
 
+    check_threaded_q1_step(&model, &geometry, &linear, &temporal);
+
     // Keep the corner traces mutually compatible so this reaches the initial
     // State/boundary check rather than failing during constraint assembly.
     let mismatched_source = source.replace("initial { u = x; }", "initial { u = 0 [m]; }");
@@ -314,6 +316,92 @@ fn assert_solver_structure(
     let mut omitted = plan.clone();
     omitted.admission.linear.planning_profile = None;
     assert!(omitted.prepare_execution(&state, backend).is_err());
+}
+
+fn check_threaded_q1_step(
+    model: &ModelEnvelope,
+    geometry: &CanonicalGeometryV1,
+    linear: &CommonLinearRequest,
+    temporal: &CommonTemporalPolicy,
+) {
+    use eqiora_backend_rayon::{CpuThreadPool, RAYON_EXECUTION_PROVIDER};
+    let workers = NonZeroUsize::new(2).unwrap();
+    let pool = CpuThreadPool::new(workers).unwrap();
+    let backend = pool
+        .solver(
+            Target::HostCpu { threads: workers },
+            &REFERENCE_LINEAR_SOLVER,
+        )
+        .unwrap();
+    let resolve = |workers| {
+        ResolvedCommonPlan::resolve(
+            model,
+            cartesian_rectangle_resources(geometry, [4, 4]),
+            CommonSpatialPolicy::Q1,
+            CommonSolvePolicy::Linear(
+                linear
+                    .clone()
+                    .with_execution(RAYON_EXECUTION_PROVIDER, workers),
+            ),
+            None,
+            Some(temporal.clone()),
+            &backend,
+            None,
+            None,
+        )
+    };
+    let resolved = resolve(workers).unwrap();
+    assert!(resolve(NonZeroUsize::new(3).unwrap()).is_err());
+    let bytes = resolved.to_bytes().unwrap();
+    let replay = ResolvedCommonPlan::decode_for_replay(&bytes).unwrap();
+    assert!(
+        replay
+            .linear_execution(&[SERIAL_EXECUTION_PROVIDER])
+            .is_err()
+    );
+    assert_eq!(
+        replay
+            .linear_execution(&[RAYON_EXECUTION_PROVIDER])
+            .unwrap(),
+        Some((RAYON_EXECUTION_PROVIDER, workers))
+    );
+    assert!(ResolvedCommonPlan::from_bytes(&bytes, &REFERENCE_LINEAR_SOLVER, &[]).is_err());
+    let wrong_pool = CpuThreadPool::new(NonZeroUsize::MIN).unwrap();
+    let wrong_backend = wrong_pool
+        .solver(
+            Target::HostCpu {
+                threads: NonZeroUsize::MIN,
+            },
+            &REFERENCE_LINEAR_SOLVER,
+        )
+        .unwrap();
+    assert!(ResolvedCommonPlan::from_bytes(&bytes, &wrong_backend, &[]).is_err());
+    let replayed = replay.resolve(&backend, &[]).unwrap();
+    assert_eq!(replayed, resolved);
+    let plan = replayed.as_spatial().unwrap();
+    let initial = plan.initial_state(Some(0.), Vec::new()).unwrap();
+    let step = plan.advance_scalar(&initial, &backend).unwrap();
+    let execution = step.execution.as_ref().unwrap();
+    let crate::common_result::evidence::CommonSolveHistory::Linear(solve) = &execution.solve else {
+        panic!("expected a linear heat step");
+    };
+    for evidence in [solve.execution(), solve.verification()] {
+        assert_eq!(evidence.adapter(), RAYON_EXECUTION_PROVIDER.id().as_str());
+        assert_eq!(
+            evidence.topology(),
+            crate::CommonExecutionTopology::Host { workers: 2 }
+        );
+    }
+    // The time-independent affine coordinate solves the heat equation exactly.
+    for (u, expected) in step
+        .state()
+        .spatial_values()
+        .unwrap()
+        .iter()
+        .zip(initial.spatial_values().unwrap())
+    {
+        assert!((u - expected).abs() < 1e-9);
+    }
 }
 
 #[test]

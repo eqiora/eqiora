@@ -167,7 +167,9 @@ impl ResolvedCommonPlan {
         }
     }
 
-    pub(crate) fn linear_execution_provider(&self) -> Option<(ExecutionProvider, usize)> {
+    /// Exact execution provider release and host worker count selected for linear solves.
+    #[must_use]
+    pub fn linear_execution_provider(&self) -> Option<(ExecutionProvider, usize)> {
         match self {
             Self::Algebraic(plan) => Some((plan.linear.execution, plan.linear.workers.get())),
             Self::Eigen(_) => None,
