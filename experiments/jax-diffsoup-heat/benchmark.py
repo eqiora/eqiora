@@ -84,10 +84,15 @@ def benchmark(case, cells, linear, repeats):
             )
             if (errors > limits).any():
                 raise ArithmeticError(f"benchmark accuracy target exceeded: {errors}")
-            return synchronized, total, errors.tolist()
+            return synchronized, total, errors, limits
 
-        cold_sync, cold_total, errors = sample()
-        warm = [sample() for _ in range(repeats)]
+        cold_sync, cold_total, errors, limits = sample()
+        warm_sync, warm_total = [], []
+        for _ in range(repeats):
+            synchronized, total, warm_errors, _ = sample()
+            warm_sync.append(synchronized)
+            warm_total.append(total)
+            errors = np.maximum(errors, warm_errors)
         memory = device.memory_stats() or {}
         report.update(
             case=case,
@@ -108,9 +113,13 @@ def benchmark(case, cells, linear, repeats):
             cold_including_transfers_s=cold_total,
             time_to_first_result_s=setup + cold_total,
             warm_repetitions=repeats,
-            warm_synchronized_s=statistics.median(r[0] for r in warm),
-            warm_including_transfers_s=statistics.median(r[1] for r in warm),
-            max_spatial_error_by_time=errors,
+            persistent_compilation_cache_enabled=jax.config.jax_enable_compilation_cache,
+            warm_synchronized_samples_s=warm_sync,
+            warm_including_transfers_samples_s=warm_total,
+            warm_synchronized_s=statistics.median(warm_sync),
+            warm_including_transfers_s=statistics.median(warm_total),
+            max_spatial_error_by_time=errors.tolist(),
+            max_spatial_error_limits=limits.tolist(),
             max_process_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             / 1024,
             jax_allocator_peak_bytes=memory.get("peak_bytes_in_use"),
@@ -125,4 +134,5 @@ if __name__ == "__main__":
     parser.add_argument("--linear", choices=["klu", "cudss"], required=True)
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
-    print(json.dumps(benchmark(args.case, args.cells, args.linear, args.repeats)))
+    jax.config.update("jax_enable_compilation_cache", False)
+    print(json.dumps(benchmark(args.case, args.cells, args.linear, args.repeats), allow_nan=False))

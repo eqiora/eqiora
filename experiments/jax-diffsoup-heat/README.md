@@ -60,11 +60,13 @@ For timings, use a fresh process per mesh and backend, for example
 `python benchmark.py B --cells 16 --linear klu`. Each sample computes a
 forward trajectory with each parameter JVP. The [native CPU benchmark](models/README.md#native-cpu-timing)
 reuses its forward trajectory for those JVPs. Both return the same fields.
-The first-call
-and median warm timings include returning both observation fields and
-their gradients to the host. The report also gives timings before that
-copy, setup time, peak process RSS and the achieved errors at each output
-time.
+The timing command disables the persistent compilation cache. Each sample
+synchronizes all outputs, measures their transfer to the host and checks
+the full float64 arrays at both times against the manufactured solution.
+The report saves each warm timing, the medians, the analytic limits and
+the maximum error over cold and warm calls. The archived 16×16 GPU report
+contains warm medians and cold-call errors. Each warm call also passed the
+limits in that run.
 
 ## Reproduce the single-GPU checks
 
@@ -193,6 +195,14 @@ results. With eight native workers, the GPU was 77.7× faster for A and
 52.4× for B on warm calls. One worker gave the fastest native warm time.
 These are observations on a shared host.
 
+For repeated full-field evaluations at the generating parameters, estimate
+total time for each backend as its first-result time plus one warm median
+for each subsequent call. The first count at which the GPU total is lower
+is three for A and two for B against eight workers, or four and three
+against one worker. For A against eight workers the estimated advantage at
+the third call is only 0.09 s. These counts use both first results from the
+same workload. The optimizer starts at different parameters.
+
 ![Transfer-inclusive warm solve and all gradients at 16 by 16 for a new parameter point.](cpu-gpu-16-timing.png)
 
 An earlier native benchmark rebuilt the program every time. Another used a
@@ -234,7 +244,13 @@ generating point and the measured warm medians, estimated GPU break-even is
 five evaluations for A (11 in its fit) and three for B (three in its fit).
 A is close to the four/five boundary. The estimate treats each subsequent
 point as one warm full-field solve and gradient evaluation. The actual
-optimizer uses two center observations at changing parameters.
+optimizer uses two center observations at changing parameters. The 16-step
+B fit failed the refinement test. The archived GPU fits have only total
+process times and evaluation counts, so they do not establish which
+evaluation recovered startup cost in a passing fit. New fits report
+cumulative seconds from setup through each residual and Jacobian. In a
+repeat of the passing eight-worker B fit, the three evaluations at 16×16
+finished at 19.57, 38.68 and 58.11 s.
 
 The following wall times cover a whole Python process fitting 4×4, 8×8 and
 16×16 in sequence. Both backends used the same 70% start, optimizer, analytic

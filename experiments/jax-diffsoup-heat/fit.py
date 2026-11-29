@@ -1,6 +1,7 @@
 """Fit the authored material parameters to two manufactured temperature observations."""
 
 import argparse
+import json
 from time import perf_counter
 
 import numpy as np
@@ -86,17 +87,16 @@ def fit(case, cells, linear, *, finest, workers=None, steps=None):
 
     # SciPy requests the residual and Jacobian separately at the same point.
     cached = None
-    first_evaluation_s = None
+    evaluation_elapsed_s = []
     directional_solves = 0
 
     def evaluate(theta):
-        nonlocal cached, directional_solves, first_evaluation_s
+        nonlocal cached, directional_solves
         if cached is None or not np.array_equal(theta, cached[0]):
             y, jac = measure_point(theta)
             cached = theta.copy(), y - target, jac
             directional_solves += len(theta)
-            if first_evaluation_s is None:
-                first_evaluation_s = perf_counter() - start
+            evaluation_elapsed_s.append(perf_counter() - start)
         return cached
 
     result = least_squares(
@@ -116,7 +116,8 @@ def fit(case, cells, linear, *, finest, workers=None, steps=None):
     print(
         f"{case} {cells}x{cells}: estimate={result.x} truth={true} errors={error} "
         f"objective_evaluations={result.nfev} directional_solves={directional_solves} "
-        f"first_evaluation_s={first_evaluation_s:.6f} fit_elapsed_s={perf_counter() - start:.6f}",
+        f"first_evaluation_s={evaluation_elapsed_s[0]:.6f} fit_elapsed_s={perf_counter() - start:.6f} "
+        f"evaluation_elapsed_s={json.dumps([round(t, 6) for t in evaluation_elapsed_s])}",
         flush=True,
     )
     if not np.isfinite(error).all() or (finest and np.any(error > 0.05 * abs(true))):

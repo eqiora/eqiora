@@ -55,15 +55,18 @@ def reference_comparison(case, theta, xy, ts, values, gradients):
     reference, slopes = temperature_and_gradient(
         case, xy[:, 0], xy[:, 1], ts[:, None], theta
     )
-    errors = np.stack(
-        [
-            np.max(abs(observed - expected), axis=1)
-            for observed, expected in zip(
-                (values, *gradients), (reference, *slopes), strict=True
+    maxima = []
+    for observed, expected in zip(
+        (values, *gradients), (reference, *slopes), strict=True
+    ):
+        observed = np.asarray(observed)
+        if observed.shape != expected.shape or observed.dtype != np.float64:
+            raise ValueError(
+                f"expected float64 output at every time and free vertex {expected.shape}, "
+                f"got {observed.dtype} {observed.shape}"
             )
-        ],
-        axis=1,
-    )
+        maxima.append(np.max(abs(observed - expected), axis=1))
+    errors = np.stack(maxima, axis=1)
     if not np.all(np.isfinite(errors)):
         raise ArithmeticError("non-finite solution or sensitivity")
     limits = np.array(

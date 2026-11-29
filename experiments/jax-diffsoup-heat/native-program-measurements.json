@@ -2048,6 +2048,124 @@
       "steps": 16,
       "workers": 8,
       "refinement_status": "refinement_failure"
-    }
+    },
+    "native_fits_with_evaluation_timing": [
+      {
+        "case": "A",
+        "placement": "native",
+        "workers": 8,
+        "steps": 16,
+        "elapsed_s": 35.78,
+        "peak_host_kib": 95160,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.94483122
+            ],
+            "objective_evaluations": 4,
+            "jvps": 4,
+            "evaluation_elapsed_s": [
+              0.314695,
+              0.644906,
+              1.017699,
+              1.331695
+            ],
+            "fit_elapsed_s": 1.332684
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98623388
+            ],
+            "objective_evaluations": 3,
+            "jvps": 3,
+            "evaluation_elapsed_s": [
+              0.849382,
+              1.721966,
+              2.578188
+            ],
+            "fit_elapsed_s": 2.578932
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99655856
+            ],
+            "objective_evaluations": 11,
+            "jvps": 11,
+            "evaluation_elapsed_s": [
+              2.848919,
+              5.75315,
+              8.565433,
+              11.439706,
+              14.27653,
+              16.980906,
+              19.870659,
+              22.89295,
+              25.684817,
+              28.673081,
+              31.396615
+            ],
+            "fit_elapsed_s": 31.397335
+          }
+        ]
+      },
+      {
+        "case": "B",
+        "placement": "native",
+        "workers": 8,
+        "steps": 64,
+        "elapsed_s": 79.68,
+        "peak_host_kib": 107444,
+        "grids": [
+          {
+            "cells_per_axis": 4,
+            "estimate": [
+              0.93643621,
+              0.49167946
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "evaluation_elapsed_s": [
+              1.769256,
+              3.719266,
+              5.54913
+            ],
+            "fit_elapsed_s": 5.550393
+          },
+          {
+            "cells_per_axis": 8,
+            "estimate": [
+              0.98336705,
+              0.49897463
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "evaluation_elapsed_s": [
+              5.125278,
+              10.200048,
+              15.594085
+            ],
+            "fit_elapsed_s": 15.595111
+          },
+          {
+            "cells_per_axis": 16,
+            "estimate": [
+              0.99509081,
+              0.50074398
+            ],
+            "objective_evaluations": 3,
+            "jvps": 6,
+            "evaluation_elapsed_s": [
+              19.567665,
+              38.678019,
+              58.107258
+            ],
+            "fit_elapsed_s": 58.108294
+          }
+        ]
+      }
+    ]
   }
 }

@@ -2,7 +2,9 @@
 
 import jax
 import numpy as np
+import pytest
 from check_solution import observation, reference_comparison
+from models.reference import temperature_and_gradient
 
 
 def test_vmapped_temperature_and_parameter_gradients():
@@ -28,3 +30,20 @@ def test_vmapped_temperature_and_parameter_gradients():
             "B", theta, xy, ts, values[sample], gradients
         )
         assert (errors <= limits).all(), (sample, errors, limits)
+
+
+def test_reference_requires_the_complete_float64_field_and_each_gradient():
+    xy = np.array([[0.25, 0.5], [0.75, 0.5]])
+    ts, theta = np.array([0.25, 0.5]), np.array([1.0, 0.5])
+    field, gradients = temperature_and_gradient("B", *xy.T, ts[:, None], theta)
+    errors, _ = reference_comparison("B", theta, xy, ts, field, gradients)
+    np.testing.assert_array_equal(errors, np.zeros((2, 3)))
+
+    # The exact values at these mirror vertices coincide. Broadcasting a
+    # single vertex would give zero error even though a vertex is missing.
+    for i, value in enumerate((field, *gradients)):
+        for incomplete in (value[:, :1], value[:1], value.astype(np.float32)):
+            outputs = [field, *gradients]
+            outputs[i] = incomplete
+            with pytest.raises(ValueError, match="float64 output at every time and free vertex"):
+                reference_comparison("B", theta, xy, ts, outputs[0], outputs[1:])
