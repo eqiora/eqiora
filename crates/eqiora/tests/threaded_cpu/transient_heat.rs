@@ -1,6 +1,6 @@
 //! A manufactured uniform heat field exercises the ordinary threaded solve and its sensitivity.
 use eqiora::{
-    Diagnostic, Entity,
+    Diagnostic,
     api::ModelDocument,
     artifact::{
         CartesianMeshCellsV2, GeometryMeshCorrespondenceEnvelopeV1,
@@ -183,15 +183,13 @@ fn threaded_heat_steps_and_parameter_derivatives_use_the_selected_pool() {
     else {
         panic!("expected a complete run")
     };
-    assert!(
-        states[0]
-            .1
-            .state()
-            .spatial_values()
-            .unwrap()
-            .iter()
-            .all(|&u| (u - 0.125).abs() < 1e-9)
-    );
+    let (_, _, _, values) = plan
+        .state_fields(states[0].1.state())
+        .unwrap()
+        .next()
+        .unwrap();
+    assert_eq!(values.len(), 25);
+    assert!(values.iter().all(|u| (u - 0.125).abs() < 1e-9));
     let trajectory = CommonTrajectory::accept_spatial_transient(request.clone(), states).unwrap();
     let artifact = trajectory.to_bytes().unwrap();
     assert_eq!(
