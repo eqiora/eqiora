@@ -233,13 +233,16 @@ impl RunIdentity {
 
     pub(crate) fn from_common_transient(request: &CommonTransientRunRequest) -> Self {
         let plan = request.plan();
+        let (execution, _) = plan
+            .linear_execution_provider()
+            .expect("spatial transient Run owns a linear execution policy");
         Self {
             model_id: plan.model_id().to_owned(),
             model_digest: plan.model_digest().to_owned(),
             model_revision: plan.model_revision(),
             plan_key: request.identity().to_owned(),
-            adapter: eqiora::solver::SERIAL_EXECUTION_PROVIDER.id().as_str(),
-            adapter_version: eqiora::solver::SERIAL_EXECUTION_PROVIDER.implementation_version(),
+            adapter: execution.id().as_str(),
+            adapter_version: execution.implementation_version(),
         }
     }
 

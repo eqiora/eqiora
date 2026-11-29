@@ -143,12 +143,19 @@ fn execute_job(
         }
         NativeRunJob::Transient(request) => {
             let started = Instant::now();
-            let backend = resolved_linear_backend(
-                request
-                    .plan()
+            let backend = {
+                let _setup = setup_phase("backend_resolution").entered();
+                let plan = request.plan();
+                let solver = plan
                     .linear_solver_provider()
-                    .expect("transient linear solver"),
-            )?;
+                    .expect("spatial transient Run owns a linear solver");
+                let (execution, workers) = plan
+                    .linear_execution_provider()
+                    .expect("spatial transient Run owns a linear execution policy");
+                crate::common_plan::execution_backend(solver, execution, workers)
+                    .map_err(|diagnostic| vec![diagnostic])?
+            };
+            let backend = backend.as_ref();
             let _solve = solve_phase(1).entered();
             if request.plan().ode_temporal().is_some() {
                 let trajectory = request
