@@ -386,8 +386,9 @@ with the same adapter. The CPU batch check also passed. The current native
 heat plan supports serial execution. At the measured mesh size, the
 estimated GPU startup cost relative to serial Rust pays back within the
 one-parameter fit and exceeds the length of the two-parameter fit. The
-largest-mesh comparison with native CPU threads remains open. Keep Stage 1
-pending a maintainer decision on the gradient and batching evidence.
+maintainer chose to implement native CPU threading first. Before deciding on
+Stage 1, compare that implementation with the GPU at matched accuracy on
+the largest measured common mesh and recompute startup payback for both fits.
 [Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
