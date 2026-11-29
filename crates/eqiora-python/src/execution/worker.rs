@@ -72,13 +72,13 @@ enum NativeWorkerOutcome {
 pub(crate) fn resolved_linear_backend(
     provider: SolverProvider,
 ) -> Result<&'static dyn LinearSolverBackend, Vec<Diagnostic>> {
+    let _setup = setup_phase("backend_resolution").entered();
     serial_solver(provider).map_err(|diagnostic| vec![diagnostic])
 }
 
 pub(crate) fn serial_solver(
     provider: SolverProvider,
 ) -> Result<&'static dyn LinearSolverBackend, Diagnostic> {
-    let _setup = setup_phase("backend_resolution").entered();
     if provider == FAER_SOLVER_PROVIDER {
         Ok(&FaerLinearSolver)
     } else if provider == REFERENCE_SOLVER_PROVIDER {
