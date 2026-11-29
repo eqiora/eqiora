@@ -1127,7 +1127,7 @@ fn finalize_with_loopback_for_mesh(
         .map(|cell| {
             CellOwnershipClaim::new(
                 MeshEntity::new(2, cell),
-                PartitionId::new(cell % partition_count.get()),
+                PartitionId::new(cell % partition_count),
             )
         })
         .collect();
