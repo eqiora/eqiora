@@ -209,6 +209,11 @@ cost *before* the last evaluation. B reaches estimated parity at the length
 of its fit. The fits return center temperatures, so applying the full-field
 benchmark to them is an estimate. The speed ratio compares warm times only.
 
+At 32×32, native Rust with eight workers and the same 16 steps returned
+temperatures and all gradients at 961 interior vertices within the same
+error budgets. Warm medians were 13.57 s for A and 24.55 s for B.
+[Native 32×32 measurements](native-32-measurements.json)
+
 The largest mesh timed on both paths so far is 16×16. The device-fit limit
 remains unmeasured. [Reproduce the native timing](models/README.md#native-cpu-timing)
 
