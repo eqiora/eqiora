@@ -410,9 +410,15 @@ both models. Workload size changes the backend choice.
 
 At 512×512 both models passed on GPU, taking 1.48 s and 3.31 s per warm
 full-field evaluation. The next doubling hit Eqiora's Cartesian mesh
-decoder limit before a GPU solve began. This establishes a supported
-workload size but leaves the card's capacity unmeasured. Keep Stage 1 in
-draft while the speed criterion at the device limit remains open. The
+decoder limit before a GPU solve began. The square grid at 1024×1024
+requires 1,050,625 vertices. A further doubling to 2048×2048 would also
+exceed the mesher's separate in-memory budget. Its vertices, edges and
+cells total 16,785,409 entities against a limit of eight million.
+[Cartesian allocation checks](../crates/eqiora-meshing/src/cartesian_mesh.rs)
+
+512×512 establishes a supported workload size. The card's capacity is
+still unmeasured. Keep Stage 1 in draft while the speed criterion at the
+device limit remains open. The
 measurements support retaining the shared diff-soup adapter for this
 experiment and give no performance basis for a full Rust port.
 [Experiment, raw timings and analytic checks](https://github.com/eqiora/eqiora/pull/1894)
