@@ -50,6 +50,23 @@ def native_fields(case, theta, times):
                      *(program.jvp(tuple(d)).tangent[0][:, center] for d in np.eye(len(theta)))])
 
 
+def accepted_step_trace(trace):
+    # In release 1.2.0 header.k and header.h are proposals for the NEXT
+    # attempt. IDA computes alpha_s = -sum(1/j for j=1..k) from the order it
+    # actually used, and cj = -alpha_s/h from the corresponding step size.
+    accepted = np.asarray(trace.header.accepted, dtype=bool)
+    endpoints = np.asarray(trace.header.t)[accepted]
+    widths = np.diff(endpoints, prepend=0.0)
+    alpha_s = np.asarray(trace.alphas)[accepted]
+    harmonic = -np.cumsum(1.0 / np.arange(1, 6))
+    matches = np.isclose(alpha_s[:, None], harmonic, atol=8 * np.finfo(float).eps, rtol=0)
+    if not np.all(matches.sum(axis=1) == 1):
+        raise ValueError("IDA step coefficient does not identify a unique order from 1 to 5")
+    np.testing.assert_allclose(np.asarray(trace.cj)[accepted] * widths, -alpha_s,
+                               atol=16 * np.finfo(float).eps, rtol=0)
+    return endpoints, widths, np.argmax(matches, axis=1) + 1, alpha_s
+
+
 def compare(case):
     controls = dict(rtol=1e-12, atol=1e-3, dt0=STEP_S, hmin=STEP_S, hmax=STEP_S,
                     max_order=1, max_steps=2 * STEPS, trace=True)
@@ -59,11 +76,9 @@ def compare(case):
     if not bool(sol.ok) or int(sol.valid_count) != len(times):
         raise RuntimeError("JIDA did not return the requested trajectory")
     np.testing.assert_array_equal(sol.ts, times)
-    trace = sol.trace.header
-    mask = np.asarray(trace.accepted, dtype=bool)
-    orders = np.asarray(trace.k)[mask]
-    step_sizes = np.asarray(trace.h)[mask]
-    endpoints = np.asarray(trace.t)[mask]
+    endpoints, step_sizes, orders, alpha_s = accepted_step_trace(sol.trace)
+    header = sol.trace.header
+    proposed = np.asarray(header.k)[np.asarray(header.accepted, dtype=bool)]
     accepts, rejects = int(sol.stats.accepts), int(sol.stats.rejects)
     if len(orders) != accepts or int(sol.stats.trial_steps) != accepts + rejects:
         raise RuntimeError("JIDA trace and solver statistics disagree")
@@ -101,7 +116,8 @@ def compare(case):
                 diff_soup=version("diff-soup"), jax=version("jax"), solver="JIDA/klu",
                 device=jax.devices()[0].platform, requested=controls, accepts=accepts, rejects=rejects,
                 accepted_orders=orders.tolist(), accepted_steps_s=step_sizes.tolist(),
-                accepted_times_s=endpoints.tolist(), independent_backward_euler=reference.tolist(),
+                accepted_times_s=endpoints.tolist(), accepted_alpha_s=alpha_s.tolist(),
+                proposed_next_orders=proposed.tolist(), independent_backward_euler=reference.tolist(),
                 native_absolute_errors=native_errors.tolist(), jida_absolute_errors=jida_errors.tolist(),
                 absolute_error_budget=budget, matched_grid=bool(fixed_grid),
                 matched_method=bool(fixed_grid and np.all(orders == controls["max_order"])
