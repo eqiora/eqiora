@@ -254,5 +254,126 @@
       "matched_grid": true,
       "matched_method": false
     }
-  ]
+  ],
+  "isolated_order_control": {
+    "description": "CPU-only diagnostic using a private copy of release 1.2.0. Same inputs, solver, tolerances, time grid, and native reference as the corresponding release run. Only the accepted-step selector receives the configured maximum order. No timings were collected with this copy.",
+    "upstream_commit": "5aad1de42edf269de0c784c2071e2e2b1456606d",
+    "upstream_git_blob": "98c430c82bc4e2bc83db2b3a2171aa84816bc4a9",
+    "original_sha256": "3f5d131900f1426f30ebbdabbcad9fa5b20352a78260291b46aecd91e09e3358",
+    "modified_sha256": "bd3858e80ef7162e179a06fa472db3e6d2daceb4dca65a6873d2bd5f82a8b1b8",
+    "file": "diff_soup/timestepping/vsvo/engines/ida/step.py",
+    "unified_diff": "--- a/diff_soup/timestepping/vsvo/engines/ida/step.py\n+++ b/diff_soup/timestepping/vsvo/engines/ida/step.py\n@@ -274,0 +275 @@\n+    max_order: int = eqx.field(static=True)\n@@ -541,0 +543 @@\n+            max_order=cfg.max_order,\n@@ -696,0 +699 @@\n+            max_order=cfg.max_order,\n@@ -963,0 +967 @@\n+            maxord=carry.max_order,\n@@ -1172,0 +1177 @@\n+            max_order=carry.max_order,\n",
+    "runs": [
+      {
+        "case": "A",
+        "accepts": 16,
+        "rejects": 0,
+        "accepted_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted_times_s": [
+          0.03125,
+          0.0625,
+          0.09375,
+          0.125,
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.28125,
+          0.3125,
+          0.34375,
+          0.375,
+          0.40625,
+          0.4375,
+          0.46875,
+          0.5
+        ],
+        "jida_absolute_errors": [
+          [
+            5.684341886080802e-14,
+            5.684341886080802e-14
+          ],
+          [
+            1.0630385460785874e-14,
+            1.3510026430907374e-14
+          ]
+        ],
+        "matched_grid": true,
+        "matched_method": true
+      },
+      {
+        "case": "B",
+        "accepts": 16,
+        "rejects": 0,
+        "accepted_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted_times_s": [
+          0.03125,
+          0.0625,
+          0.09375,
+          0.125,
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.28125,
+          0.3125,
+          0.34375,
+          0.375,
+          0.40625,
+          0.4375,
+          0.46875,
+          0.5
+        ],
+        "jida_absolute_errors": [
+          [
+            0.0,
+            5.684341886080802e-14
+          ],
+          [
+            2.440062041308977e-14,
+            2.327998904760875e-14
+          ],
+          [
+            2.9368868448287344e-15,
+            3.4035274598664955e-15
+          ]
+        ],
+        "matched_grid": true,
+        "matched_method": true
+      }
+    ]
+  }
 }

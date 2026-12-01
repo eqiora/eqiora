@@ -298,6 +298,13 @@ compare different time methods.
 The release's accepted-step update calls the order selector without passing
 the requested maximum. [Call site](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/step.py#L954-L964) · [Selector default](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/complete_step.py#L144-L155)
 
+In an isolated CPU copy we passed the configured order limit to that selector
+and repeated the same runs. All 16 steps then used order one for each model.
+The temperature and every parameter derivative agreed with discrete backward
+Euler within 5.69e-14 in the reported SI quantities. All timing results in
+this experiment use the published release. The measurement file includes the
+source hashes, exact edit and traces for this control.
+
 ![Actual JIDA orders reach three for both models despite a requested upper bound of one.](jida-order-one-trace.png)
 
 Run `python check_time_method.py A` and `python check_time_method.py B`
