@@ -169,7 +169,7 @@ Today the two paths share no time method:
   derivatives also compose through implicit midpoint (see the
   [differentiation rows](../docs/capabilities/10-differentiation-optimization-uncertainty-and-data.md)).
 - diff-soup at the pinned revision offers the variable-step, variable-order
-  solvers `JNDF`, `JBDF` and `JIDA`, with step bounds and a maximum order. Its
+  solvers `JNDF`, `JBDF` and `JIDA`, with options for step bounds and maximum order. Its
   [solver documentation](https://github.com/stmorgenstern/diff-soup/blob/bca6ae8/docs/overview/simulation/solvers.md)
   names no fixed-step method.
 
@@ -184,11 +184,12 @@ So:
 - A shared method is not a condition for Stage 1. The residual check and the
   independent references in [differentiation](#differentiation) do not need
   one.
-- The experiment may run diff-soup at maximum order 1 with equal step bounds
-  as an extra consistency check against native backward Euler. This is not
-  offered to users as backward Euler: diff-soup stops when the error test
-  fails at the minimum step, and its result still carries the nonlinear
-  solver's tolerance.
+- Setting `max_order=1` and equal step bounds in JIDA 1.2.0 did not
+  reproduce native backward Euler. Both CPU heat runs accepted all 16
+  prescribed steps, but the trace showed orders 2 and 3. Native temperatures
+  and sensitivities matched the independent discrete solution. Keep the time
+  methods distinct and require evidence that a backend honors any order limit
+  before exposing it. [Step traces and discrete checks](https://github.com/eqiora/eqiora/pull/1894)
 - A variable-order method for the native path is a separate roadmap item,
   judged by its value to CPU and MPI users. This RFC does not ask diff-soup
   for a fixed-step integrator.
@@ -341,7 +342,7 @@ Eqiora output.
 2. CPU, solve. Run `ds.pdesolve` through `ImplicitProblem` or `MassProblem`.
    Compare the solution and the gradient with respect to conductivity against
    the reference while refining the mesh and tightening the time tolerance.
-   Optionally add the order-1 consistency check from
+   The order-1 consistency check is recorded under
    [time method](#time-method).
 3. Repeat the CPU residual, solution and gradient checks for Model B with
    the adapter from Model A. Inspect both exports and the adapter source.
