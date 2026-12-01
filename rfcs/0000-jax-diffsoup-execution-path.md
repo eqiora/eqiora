@@ -418,7 +418,11 @@ Across the whole 4×4, 8×8 and 16×16 process, CPU/KLU finished fastest for
 both models. Workload size changes the backend choice.
 
 At 512×512 both models passed on GPU, taking 1.48 s and 3.31 s per warm
-full-field evaluation. The next doubling hit Eqiora's Cartesian mesh
+full-field evaluation. Native A met the same error limits in 3,688.2 s per
+warm evaluation with eight workers and a 1,000-iteration limit. The
+eight-worker native B measurement with a 2,000-iteration limit is in
+progress.
+The next doubling hit Eqiora's Cartesian mesh
 decoder limit before a GPU solve began. The square grid at 1024×1024
 requires 1,050,625 vertices. A further doubling to 2048×2048 would also
 exceed the mesher's separate in-memory budget. Its vertices, edges and
