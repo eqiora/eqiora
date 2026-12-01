@@ -18,6 +18,7 @@ def make_heat_solve(
     t_span,
     saveat,
     adjoint=None,
+    **step_options,
 ):
     """Prepare a JIDA solve of F(t, y, ydot, theta, control) = 0.
 
@@ -59,7 +60,8 @@ def make_heat_solve(
 
     def solve(y0, theta):
         return ds.pdesolve(
-            problem, solver, t_span, y0, theta=theta, saveat=saveat, adjoint=adjoint
+            problem, solver, t_span, y0, theta=theta, saveat=saveat, adjoint=adjoint,
+            **step_options,
         )
 
     return solve

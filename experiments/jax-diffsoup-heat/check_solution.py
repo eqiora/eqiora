@@ -14,11 +14,12 @@ from models.reference import require_refinement, temperature_and_gradient
 from solver import make_heat_solve
 
 
-def observation(case, cells, linear):
+def solution_observation(case, cells, linear, *, plan_step_s=0.125, **time_options):
+    """Keep the public Solution available for checks that need a step trace."""
     device = jax.devices()[0]
     if device.platform != {"klu": "cpu", "cudss": "gpu"}[linear]:
         raise RuntimeError(f"{linear} cannot run on {device}")
-    model, plan = resolve_model(case, cells=cells, step_s=0.125)
+    model, plan = resolve_model(case, cells=cells, step_s=plan_step_s)
     export = plan._experimental_jax_heat_export()
     residual = HeatResidual(export)
     names = ("conductivity",) if case == "A" else ("conductivity", "slope")
@@ -35,23 +36,33 @@ def observation(case, cells, linear):
         )
     y0 = jnp.full(len(residual.free), temperature[0])
     xy = np.asarray(export["coordinates"])[residual.free]
+    controls = {"rtol": 1e-9 / cells, "atol": 1e-11 / cells}
+    controls.update(time_options)
     solve = make_heat_solve(
         residual,
         differential_vars=np.ones(len(y0), dtype=bool),
         dy=residual.pattern,
         dydot=residual.pattern,
         linear=linear,
-        rtol=1e-9 / cells,
-        atol=1e-11 / cells,
+        **controls,
         t_span=(0.0, ts[-1]),
         saveat=ds.SaveAt(ts=ts),
     )
 
     def run(parameters):
-        sol = solve(y0, default.at[slots].set(parameters))
-        return sol.ys, sol.ok
+        return solve(y0, default.at[slots].set(parameters))
 
     return run, np.asarray(default[slots]), xy, ts
+
+
+def observation(case, cells, linear):
+    solution, theta, xy, times = solution_observation(case, cells, linear)
+
+    def run(parameters):
+        sol = solution(parameters)
+        return sol.ys, sol.ok
+
+    return run, theta, xy, times
 
 
 def reference_comparison(case, theta, xy, ts, values, gradients):
