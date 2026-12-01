@@ -249,7 +249,7 @@ steps with BiCGSTAB. JAX used adaptive JIDA with KLU on CPU or cuDSS on GPU.
 | A | 64×64 | 3,969 | 37.28 | 43.94 | 2.518 | 0.06841 |
 | A | 128×128 | 16,129 | 150.8 | 165.1 | 7.038 | 0.123 |
 | A | 256×256 | 65,025 | — | — | — | 0.363 |
-| A | 512×512 | 261,121 | — | — | — | 1.483 |
+| A | 512×512 | 261,121 | — | 3688 | — | 1.483 |
 | B | 16×16 | 225 | 4.562 | 4.935 | 0.336 | 0.09414 |
 | B | 32×32 | 961 | 16.28 | 19.7 | 1.163 | 0.09267 |
 | B | 64×64 | 3,969 | 67.61 | 74.81 | 5.087 | 0.1419 |
@@ -271,10 +271,29 @@ including mesh setup and compilation. Both processes peaked at 4,746 MiB
 of sampled GPU memory. The next doubling requested 1,050,625 vertices.
 Eqiora stopped before the GPU solve at its 1,000,000-vertex decoder limit
 (EQ0901).
-At 512×512 native B reached its 1,000-iteration limit while building the
-initial trajectory. Its true linear residual was 1.40e-7 against a target
-of 1.20e-8. This attempt produced no timing at matched error.
-[Native 512×512 attempts](native-gpu-capacity-measurements.json)
+
+The native 512×512 runs used eight workers on separate eight-core sets of the
+same Xeon (CPUs 8–15 for A and 24–31 for B). GPU runs used CPUs 0–7. The two
+native runs overlapped on this shared host.
+
+At 512×512, model A took 3,688.2 s per warm native evaluation at a
+1,000-iteration limit. The GPU took 1.483 s including host copies. Both met
+the temperature and sensitivity limits at both output times. From launch
+through the last OS sample, 0.2 s before exit notification, model A used an
+average of 1.27 logical CPUs.
+
+The 1,000-iteration native run for model B reached its limit while computing
+the initial trajectory. The raw file gives its final residual and target.
+
+Model B has an outstanding 512×512 native measurement with a 2,000-iteration
+limit. The relative and absolute residual tolerances are unchanged.
+
+At 16×16 both heat models accepted BiCGSTAB with identity preconditioning on
+eight workers and passed the temperature and sensitivity checks. Both Jacobi
+requests required a complete diagonal that the transient plan did not
+establish. Conjugate gradients with identity required a matrix property beyond
+the plan's general classification.
+[Largest-mesh native measurements and solver choices](native-gpu-capacity-measurements.json)
 
 The measurements establish a lower bound on device capacity. The RFC's
 speed comparison at the largest grid the GPU can solve remains open.
