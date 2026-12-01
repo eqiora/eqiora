@@ -388,8 +388,11 @@ added zero adapter lines. Batching distinct parameter points also passed
 on CPU. The maintainer chose to test native CPU threading before Stage 1.
 
 At 128×128, a warm solve with all parameter gradients took 165.1 s for A
-and 284.1 s for B with eight native workers on the same Xeon. JAX on CPU
-with KLU took 7.04 s and 15.93 s. JAX on the RTX 6000 Ada with cuDSS took
+and 284.1 s for B with eight native workers on the same Xeon. One native
+worker took 150.8 s and 260.2 s and was faster on every measured grid
+from 16×16 through 128×128. Assembly and independent acceptance checks
+remained serial. JAX on CPU with KLU took 7.04 s and 15.93 s at 128×128.
+JAX on the RTX 6000 Ada with cuDSS took
 0.123 s and 0.281 s including copies to the host. Every path met the same
 analytic field and sensitivity error limits at both output times. Native
 used fixed-step backward Euler and JAX used adaptive JIDA. In a separate
