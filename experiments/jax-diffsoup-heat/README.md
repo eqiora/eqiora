@@ -53,6 +53,7 @@ for case in A B; do
 done
 for case in A B; do
     python fit.py "$case" --cells 4 8 16 --linear klu
+    python check_adjoint.py "$case"
 done
 ```
 
@@ -133,6 +134,15 @@ conductivity and slope as 0.996087 and 0.499420 (true 1 and 0.5).
 The absolute error fell at each refinement for every parameter. The
 respective fits took 11 and 6 directional solves, starting from 70% of
 the true parameters.
+
+The CPU checkpoint adjoint recovered the parameter derivatives of the two
+center temperatures used in each fit. At the optimizer's starting point,
+one reverse sweep per observation returned a derivative for every material
+parameter. Across 4×4, 8×8 and 16×16, temperatures and derivatives
+converged to the analytic values with observed orders from 2.01 to 2.06.
+For B at 0.5 s on the finest grid, the two derivatives were 0.031345
+and 0.015677, compared with 0.03125 and 0.015625 from the manufactured
+solution. [Reverse-mode measurements](cpu-adjoint-measurements.json)
 
 On the 16×16 mesh, `jax.vmap` ran Model B at two distinct pairs of
 conductivity and slope in one batch on CPU with JIDA/KLU. Both temperature
@@ -383,9 +393,11 @@ wrapper, including comments and blank lines. Model B adds zero lines to
 either file. Both models use the public
 `ImplicitProblem`, `DAEStructure`, `ResidualLinearization`,
 `ResidualSparsity`, `linear.SparseTopology`, `JIDA.stock`, `SaveAt`
-and `pdesolve`, and read `Solution.ys` and `Solution.ok`. The scalar ODE
-test also uses `CheckpointAdjoint()`. These calls retain their signatures
-as used here across [1.1.0](https://pypi.org/project/diff-soup/1.1.0/)
+and `pdesolve`. The reverse-mode checks use `CheckpointAdjoint()`. The
+checks read `Solution.ys`, `ts`, `ok` and `valid_count`. The time-method
+check also reads the public trace header, IDA coefficients `alphas` and
+`cj`, and step counts in `Solution.stats`. These fields and the call
+signatures used here are present in both [1.1.0](https://pypi.org/project/diff-soup/1.1.0/)
 and [1.2.0](https://pypi.org/project/diff-soup/1.2.0/).
 The release comparison covers the Python source. The numerical results
 above use 1.2.0. In that version the forward JVP differentiates the
