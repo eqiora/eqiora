@@ -278,6 +278,34 @@ speed comparison at the largest grid the GPU can solve remains open.
 [32×32 rebuild control](native-32-measurements.json) ·
 [Reproduce native timings](models/README.md#native-cpu-timing)
 
+### Order-one time method check
+
+On the 2×2 mesh, native backward Euler matched an independent discrete
+temperature and every parameter sensitivity at 0.25 and 0.5 s. There is
+one free basis function on this mesh. Its mass is 1/9 and its stiffness is
+8 times the mean conductivity divided by 3. The check integrates the
+manufactured load against that basis, then advances the resulting scalar
+equation by backward Euler. The largest native absolute difference was
+1.21e-13 in the reported SI quantities.
+
+We requested JIDA/KLU with `max_order=1` and the initial, minimum and
+maximum steps all set to 1/32 s. Both models accepted the prescribed 16
+steps with zero retries. The accepted-step trace used order 2 or 3 on six
+steps for A and twelve for B. The maximum temperature differences from the
+discrete backward-Euler solution were 8.40e-6 K and 4.06e-5 K. The
+parameter derivatives also differed. A timing on this grid would still
+compare different time methods.
+The release's accepted-step update calls the order selector without passing
+the requested maximum. [Call site](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/step.py#L954-L964) · [Selector default](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/complete_step.py#L144-L155)
+
+![Actual JIDA orders reach three for both models despite a requested upper bound of one.](jida-order-one-trace.png)
+
+Run `python check_time_method.py A` and `python check_time_method.py B`
+in the CPU environment above. Each command prints a JSON report and
+exits with status 1 when the methods fail to match. The report includes
+the accepted times and orders, the discrete references and errors for each
+quantity. [Measurements](jida-order-one-measurements.json)
+
 ### Native linear solver control
 
 At 16×16, one native worker ran the same 16 backward-Euler steps with two
@@ -338,7 +366,7 @@ whole-process times only.
 
 ## Adapter size and upstream API
 
-Model A uses 108 lines for the residual adapter and 65 for the solver
+Model A uses 108 lines for the residual adapter and 67 for the solver
 wrapper, including comments and blank lines. Model B adds zero lines to
 either file. Both models use the public
 `ImplicitProblem`, `DAEStructure`, `ResidualLinearization`,
