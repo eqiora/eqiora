@@ -1,0 +1,45 @@
+{
+  "benchmark_commit": "49cbe4ea1b6ce14988dc426fb6cc19a0b22e9a4b",
+  "native_export_source_commit": "21c903bbfd35a2e3913aeecd79a1c15e8bd84078",
+  "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
+  "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
+  "host": "nvidia7",
+  "cpu": "Intel Xeon Gold 6346",
+  "native": [],
+  "failed_attempts": [
+    {
+      "case": "B",
+      "cells_per_axis": 512,
+      "requested_workers": 8,
+      "allowed_host_cpus": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "benchmark_commit": "49cbe4ea1b6ce14988dc426fb6cc19a0b22e9a4b",
+      "solver": "bicgstab",
+      "max_iterations": 1000,
+      "relative_tolerance": 1e-12,
+      "absolute_tolerance": 1e-14,
+      "phase": "compile default trajectory",
+      "diagnostic": "eqiora._eqiora.ExecutionError: EQ0802: BiCGSTAB reached 1000 iterations: reported residual 1.4031675714695722e-7, true residual 1.4031811261464645e-7, target 1.203501189609833e-8"
+    }
+  ],
+  "pending": [
+    {
+      "case": "A",
+      "cells_per_axis": 512,
+      "max_iterations": 1000
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 512,
+      "max_iterations": 2000
+    }
+  ]
+}

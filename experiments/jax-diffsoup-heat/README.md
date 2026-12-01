@@ -261,6 +261,11 @@ including mesh setup and compilation. Both processes peaked at 4,746 MiB
 of sampled GPU memory. The next doubling requested 1,050,625 vertices.
 Eqiora stopped before the GPU solve at its 1,000,000-vertex decoder limit
 (EQ0901).
+At 512×512 native B reached its 1,000-iteration limit while building the
+initial trajectory. Its true linear residual was 1.40e-7 against a target
+of 1.20e-8. This attempt produced no timing at matched error.
+[Native 512×512 attempts](native-gpu-capacity-measurements.json)
+
 The measurements establish a lower bound on device capacity. The RFC's
 speed comparison at the largest grid the GPU can solve remains open.
 
