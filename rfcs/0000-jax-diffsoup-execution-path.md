@@ -391,9 +391,11 @@ Eqiora output.
 of FSI, events or distributed execution.
 
 **Experiment outcome (2026-12-01).** Both Q1 heat models passed the CPU
-and single-GPU temperature, gradient and parameter-recovery checks. Model B
-added zero adapter lines. Batching distinct parameter points also passed
-on CPU. The maintainer chose to test native CPU threading before Stage 1.
+and single-GPU temperature, forward sensitivity and parameter-recovery
+checks. On CPU, checkpointed reverse-mode sensitivities for both fit
+observations converged at second order for A and B. Batching distinct
+parameter points also passed on CPU. Model B added zero adapter lines.
+The maintainer chose to test native CPU threading before Stage 1.
 
 At 128×128, a warm solve with all parameter gradients took 165.1 s for A
 and 284.1 s for B with eight native workers on the same Xeon. One native
