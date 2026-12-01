@@ -48,6 +48,12 @@ unsound = "all"
 # graph contains reachable vulnerabilities. Remove each exception when the
 # pinned Truck graph changes or a maintained geometry backend replaces it.
 #
+# Only the optional CAD adapter pulls in chrono 0.4.45. Its pinned truck-stepio
+# 0.3.0 dependency uses chrono for the default STEP header timestamp.
+# RUSTSEC-2026-0543 reports discontinued maintenance with no patched release.
+# Remove this exception when the CAD dependency drops chrono or a release
+# resolves the notice. Recheck the dependency path before any wider use.
+#
 # Remove each exact exception when its upstream graph permits it; never broaden
 # an exception to another advisory.
 ignore = [
@@ -56,4 +62,5 @@ ignore = [
     "RUSTSEC-2026-0196",
     "RUSTSEC-2026-0197",
     "RUSTSEC-2024-0370",
+    "RUSTSEC-2026-0543",
 ]
