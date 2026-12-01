@@ -1,0 +1,849 @@
+{
+  "benchmark_commit": "49cbe4ea1b6ce14988dc426fb6cc19a0b22e9a4b",
+  "native_export_source_commit": "21c903bbfd35a2e3913aeecd79a1c15e8bd84078",
+  "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
+  "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
+  "host": "nvidia7",
+  "cpu": "Intel Xeon Gold 6346",
+  "device_index": 0,
+  "persistent_compilation_cache_enabled": false,
+  "process_wall_poll_interval_s": 1,
+  "fit": [
+    {
+      "case": "A",
+      "observed_process_wall_s": 65.030335,
+      "grids": [
+        {
+          "cells_per_axis": 4,
+          "estimate": [
+            0.94479786
+          ],
+          "truth": [
+            1.0
+          ],
+          "absolute_errors": [
+            0.05520214
+          ],
+          "objective_evaluations": 3,
+          "directional_solves": 3,
+          "fit_elapsed_s": 29.258631,
+          "evaluation_elapsed_s": [
+            28.987081,
+            29.143068,
+            29.189301
+          ]
+        },
+        {
+          "cells_per_axis": 8,
+          "estimate": [
+            0.98622565
+          ],
+          "truth": [
+            1.0
+          ],
+          "absolute_errors": [
+            0.01377435
+          ],
+          "objective_evaluations": 3,
+          "directional_solves": 3,
+          "fit_elapsed_s": 11.346053,
+          "evaluation_elapsed_s": [
+            11.272356,
+            11.308749,
+            11.345379
+          ]
+        },
+        {
+          "cells_per_axis": 16,
+          "estimate": [
+            0.99655641
+          ],
+          "truth": [
+            1.0
+          ],
+          "absolute_errors": [
+            0.00344359
+          ],
+          "objective_evaluations": 11,
+          "directional_solves": 11,
+          "fit_elapsed_s": 11.834406,
+          "evaluation_elapsed_s": [
+            11.456937,
+            11.495842,
+            11.537805,
+            11.577824,
+            11.616469,
+            11.654316,
+            11.690778,
+            11.727009,
+            11.762484,
+            11.797439,
+            11.833906
+          ]
+        }
+      ],
+      "first_faster_evaluation_at_16_vs_eight_native_workers": 5
+    },
+    {
+      "case": "B",
+      "observed_process_wall_s": 47.024399,
+      "grids": [
+        {
+          "cells_per_axis": 4,
+          "estimate": [
+            0.93739444,
+            0.4904294
+          ],
+          "truth": [
+            1.0,
+            0.5
+          ],
+          "absolute_errors": [
+            0.06260556,
+            0.0095706
+          ],
+          "objective_evaluations": 3,
+          "directional_solves": 6,
+          "fit_elapsed_s": 16.717201,
+          "evaluation_elapsed_s": [
+            16.520613,
+            16.652111,
+            16.716166
+          ]
+        },
+        {
+          "cells_per_axis": 8,
+          "estimate": [
+            0.98435572,
+            0.49766637
+          ],
+          "truth": [
+            1.0,
+            0.5
+          ],
+          "absolute_errors": [
+            0.01564428,
+            0.00233363
+          ],
+          "objective_evaluations": 3,
+          "directional_solves": 6,
+          "fit_elapsed_s": 13.806471,
+          "evaluation_elapsed_s": [
+            13.656747,
+            13.731766,
+            13.80584
+          ]
+        },
+        {
+          "cells_per_axis": 16,
+          "estimate": [
+            0.9960874,
+            0.49942041
+          ],
+          "truth": [
+            1.0,
+            0.5
+          ],
+          "absolute_errors": [
+            0.0039126,
+            0.00057959
+          ],
+          "objective_evaluations": 3,
+          "directional_solves": 6,
+          "fit_elapsed_s": 14.789137,
+          "evaluation_elapsed_s": [
+            14.62333,
+            14.708292,
+            14.788453
+          ]
+        }
+      ],
+      "first_faster_evaluation_at_16_vs_eight_native_workers": 1
+    }
+  ],
+  "full_field": [
+    {
+      "case": "A",
+      "cells_per_axis": 32,
+      "free_dofs": 961,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 3.125e-11,
+      "atol": 3.125e-13,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 1.724978797021322,
+      "cold_synchronized_s": 9.936186922015622,
+      "cold_including_transfers_s": 9.936887971009128,
+      "time_to_first_result_s": 11.66186676803045,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.04244734195526689,
+        0.04082942905370146,
+        0.039643984055146575
+      ],
+      "warm_including_transfers_samples_s": [
+        0.04309979802928865,
+        0.041438222979195416,
+        0.04034085699822754
+      ],
+      "warm_synchronized_s": 0.04082942905370146,
+      "warm_including_transfers_s": 0.041438222979195416,
+      "max_spatial_error_by_time": [
+        [
+          1.4422108506551012e-05,
+          1.2098135126936e-05
+        ],
+        [
+          2.6443522358476912e-05,
+          2.399879783383796e-05
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.0003125,
+        0.000625
+      ],
+      "max_process_rss_mib": 993.015625,
+      "jax_allocator_peak_bytes": 108370944,
+      "sampled_process_device_peak_mib": 696,
+      "process_device_memory_samples": 116
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 32,
+      "free_dofs": 961,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0,
+        0.5
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 3.125e-11,
+      "atol": 3.125e-13,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 1.6961731419432908,
+      "cold_synchronized_s": 13.624030553968623,
+      "cold_including_transfers_s": 13.625711853033863,
+      "time_to_first_result_s": 15.321884994977154,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.09179073106497526,
+        0.08919306600000709,
+        0.09465733298566192
+      ],
+      "warm_including_transfers_samples_s": [
+        0.09267472010105848,
+        0.0900661350460723,
+        0.09551502403337508
+      ],
+      "warm_synchronized_s": 0.09179073106497526,
+      "warm_including_transfers_s": 0.09267472010105848,
+      "max_spatial_error_by_time": [
+        [
+          1.5863125270243472e-05,
+          1.2145588016539838e-05,
+          2.9667555817894896e-06
+        ],
+        [
+          3.2855605184067826e-05,
+          2.3730375288577576e-05,
+          1.271900461692968e-05
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.000390625,
+        0.000625,
+        0.0003125
+      ],
+      "max_process_rss_mib": 1011.44140625,
+      "jax_allocator_peak_bytes": 108370944,
+      "sampled_process_device_peak_mib": 696,
+      "process_device_memory_samples": 154
+    },
+    {
+      "case": "A",
+      "cells_per_axis": 64,
+      "free_dofs": 3969,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 1.5625e-11,
+      "atol": 1.5625e-13,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 3.211133433971554,
+      "cold_synchronized_s": 9.601711050025187,
+      "cold_including_transfers_s": 9.602425039047375,
+      "time_to_first_result_s": 12.81355847301893,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.06836875202134252,
+        0.06723937299102545,
+        0.06300414493307471
+      ],
+      "warm_including_transfers_samples_s": [
+        0.06922557496000081,
+        0.06840898096561432,
+        0.06354854593519121
+      ],
+      "warm_synchronized_s": 0.06723937299102545,
+      "warm_including_transfers_s": 0.06840898096561432,
+      "max_spatial_error_by_time": [
+        [
+          3.603796869811049e-06,
+          3.022652676612503e-06
+        ],
+        [
+          6.606825365906843e-06,
+          5.997504815904997e-06
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.0003125,
+        0.000625
+      ],
+      "max_process_rss_mib": 1027.82421875,
+      "jax_allocator_peak_bytes": 117201664,
+      "sampled_process_device_peak_mib": 734,
+      "process_device_memory_samples": 128
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 64,
+      "free_dofs": 3969,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0,
+        0.5
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 1.5625e-11,
+      "atol": 1.5625e-13,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 3.3170532849617302,
+      "cold_synchronized_s": 11.965998648083769,
+      "cold_including_transfers_s": 11.967006610007957,
+      "time_to_first_result_s": 15.284059894969687,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.13627852499485016,
+        0.14090570295229554,
+        0.1417613229714334
+      ],
+      "warm_including_transfers_samples_s": [
+        0.13732064294163138,
+        0.14186773204710335,
+        0.14273430092725903
+      ],
+      "warm_synchronized_s": 0.14090570295229554,
+      "warm_including_transfers_s": 0.14186773204710335,
+      "max_spatial_error_by_time": [
+        [
+          3.962232483445405e-06,
+          3.0357077100556795e-06,
+          7.423528000298323e-07
+        ],
+        [
+          8.208957183342136e-06,
+          5.929877841995279e-06,
+          3.1806970809591245e-06
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.000390625,
+        0.000625,
+        0.0003125
+      ],
+      "max_process_rss_mib": 1051.20703125,
+      "jax_allocator_peak_bytes": 117201664,
+      "sampled_process_device_peak_mib": 734,
+      "process_device_memory_samples": 155
+    },
+    {
+      "case": "A",
+      "cells_per_axis": 128,
+      "free_dofs": 16129,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 7.8125e-12,
+      "atol": 7.8125e-14,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 9.986025298014283,
+      "cold_synchronized_s": 10.158254549955018,
+      "cold_including_transfers_s": 10.159085765015334,
+      "time_to_first_result_s": 20.145111063029617,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.1266847620718181,
+        0.12203230895102024,
+        0.12205144600011408
+      ],
+      "warm_including_transfers_samples_s": [
+        0.12756298098247498,
+        0.12301384203601629,
+        0.12298858992289752
+      ],
+      "warm_synchronized_s": 0.12205144600011408,
+      "warm_including_transfers_s": 0.12301384203601629,
+      "max_spatial_error_by_time": [
+        [
+          9.006460572891228e-07,
+          7.556414853421289e-07
+        ],
+        [
+          1.6514934486622224e-06,
+          1.4994311166444119e-06
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.0003125,
+        0.000625
+      ],
+      "max_process_rss_mib": 1741.328125,
+      "jax_allocator_peak_bytes": 165641728,
+      "sampled_process_device_peak_mib": 1000,
+      "process_device_memory_samples": 203
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 128,
+      "free_dofs": 16129,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0,
+        0.5
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 7.8125e-12,
+      "atol": 7.8125e-14,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 9.41950821899809,
+      "cold_synchronized_s": 12.611233392963186,
+      "cold_including_transfers_s": 12.612552116974257,
+      "time_to_first_result_s": 22.032060335972346,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.279665989917703,
+        0.2797451929654926,
+        0.2793946220772341
+      ],
+      "warm_including_transfers_samples_s": [
+        0.28054814599454403,
+        0.28060598601587117,
+        0.2801673230715096
+      ],
+      "warm_synchronized_s": 0.279665989917703,
+      "warm_including_transfers_s": 0.28054814599454403,
+      "max_spatial_error_by_time": [
+        [
+          9.905994602377177e-07,
+          7.587871433210186e-07,
+          1.8546882399328446e-07
+        ],
+        [
+          2.0521470673884323e-06,
+          1.481808640835941e-06,
+          7.947000343344612e-07
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.000390625,
+        0.000625,
+        0.0003125
+      ],
+      "max_process_rss_mib": 1558.328125,
+      "jax_allocator_peak_bytes": 165641728,
+      "sampled_process_device_peak_mib": 1000,
+      "process_device_memory_samples": 226
+    },
+    {
+      "case": "A",
+      "cells_per_axis": 256,
+      "free_dofs": 65025,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 3.90625e-12,
+      "atol": 3.90625e-14,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 37.229378025978804,
+      "cold_synchronized_s": 14.156400596024469,
+      "cold_including_transfers_s": 14.158035543048754,
+      "time_to_first_result_s": 51.38741356902756,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.36150782904587686,
+        0.35924178501591086,
+        0.36527050903532654
+      ],
+      "warm_including_transfers_samples_s": [
+        0.3630461849970743,
+        0.36123626097105443,
+        0.3670117469737306
+      ],
+      "warm_synchronized_s": 0.36150782904587686,
+      "warm_including_transfers_s": 0.3630461849970743,
+      "max_spatial_error_by_time": [
+        [
+          2.257037863273581e-07,
+          1.8862463515775807e-07
+        ],
+        [
+          4.1306634557258803e-07,
+          3.7474316593594237e-07
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.0003125,
+        0.000625
+      ],
+      "max_process_rss_mib": 5809.546875,
+      "jax_allocator_peak_bytes": 509213440,
+      "sampled_process_device_peak_mib": 1700,
+      "process_device_memory_samples": 510
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 256,
+      "free_dofs": 65025,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0,
+        0.5
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 3.90625e-12,
+      "atol": 3.90625e-14,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 34.97033649706282,
+      "cold_synchronized_s": 16.004705178085715,
+      "cold_including_transfers_s": 16.007235915050842,
+      "time_to_first_result_s": 50.97757241211366,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        0.8089445979567245,
+        0.8014915690291673,
+        0.7989800409413874
+      ],
+      "warm_including_transfers_samples_s": [
+        0.811456747003831,
+        0.8035023170523345,
+        0.8010115339420736
+      ],
+      "warm_synchronized_s": 0.8014915690291673,
+      "warm_including_transfers_s": 0.8035023170523345,
+      "max_spatial_error_by_time": [
+        [
+          2.4793433794911834e-07,
+          1.8956821430833604e-07,
+          4.6388839577363866e-08
+        ],
+        [
+          5.131275884195929e-07,
+          3.7058741738510426e-07,
+          1.9870509174874096e-07
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.000390625,
+        0.000625,
+        0.0003125
+      ],
+      "max_process_rss_mib": 4825.3984375,
+      "jax_allocator_peak_bytes": 511294976,
+      "sampled_process_device_peak_mib": 1700,
+      "process_device_memory_samples": 529
+    },
+    {
+      "case": "A",
+      "cells_per_axis": 512,
+      "free_dofs": 261121,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 1.953125e-12,
+      "atol": 1.953125e-14,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 143.60212898196187,
+      "cold_synchronized_s": 25.06527972407639,
+      "cold_including_transfers_s": 25.068838021019474,
+      "time_to_first_result_s": 168.67096700298134,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        1.4787890890147537,
+        1.4808831110130996,
+        1.4872786999912933
+      ],
+      "warm_including_transfers_samples_s": [
+        1.481501230970025,
+        1.4834393500350416,
+        1.4897800580365583
+      ],
+      "warm_synchronized_s": 1.4808831110130996,
+      "warm_including_transfers_s": 1.4834393500350416,
+      "max_spatial_error_by_time": [
+        [
+          5.7321017266076524e-08,
+          4.736179979800137e-08
+        ],
+        [
+          1.0410388995296671e-07,
+          9.370325589064255e-08
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.0003125,
+        0.000625
+      ],
+      "max_process_rss_mib": 21507.35546875,
+      "jax_allocator_peak_bytes": 1524629504,
+      "sampled_process_device_peak_mib": 4746,
+      "process_device_memory_samples": 1717
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 512,
+      "free_dofs": 261121,
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "parameters": [
+        1.0,
+        0.5
+      ],
+      "solver": "JIDA/cudss",
+      "precision": "float64",
+      "rtol": 1.953125e-12,
+      "atol": 1.953125e-14,
+      "jax": "0.11.2",
+      "diff_soup": "1.2.0",
+      "device": "NVIDIA RTX 6000 Ada Generation",
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "setup_s": 143.47944809589535,
+      "cold_synchronized_s": 27.290496047004126,
+      "cold_including_transfers_s": 27.295598944998346,
+      "time_to_first_result_s": 170.7750470408937,
+      "warm_repetitions": 3,
+      "persistent_compilation_cache_enabled": false,
+      "warm_synchronized_samples_s": [
+        3.301132787950337,
+        3.3059010370634496,
+        3.304123935988173
+      ],
+      "warm_including_transfers_samples_s": [
+        3.3043498679762706,
+        3.3110569199780002,
+        3.308308916981332
+      ],
+      "warm_synchronized_s": 3.304123935988173,
+      "warm_including_transfers_s": 3.308308916981332,
+      "max_spatial_error_by_time": [
+        [
+          6.23617211203964e-08,
+          4.771365180213094e-08,
+          1.1495900207898063e-08
+        ],
+        [
+          1.2862722087447764e-07,
+          9.299688933164796e-08,
+          4.966593612765191e-08
+        ]
+      ],
+      "max_spatial_error_limits": [
+        0.000390625,
+        0.000625,
+        0.0003125
+      ],
+      "max_process_rss_mib": 21520.48828125,
+      "jax_allocator_peak_bytes": 1524629504,
+      "sampled_process_device_peak_mib": 4746,
+      "process_device_memory_samples": 1792
+    }
+  ],
+  "stop_reason": "A-1024 exited 1; see its stderr",
+  "collection": {
+    "budget_minutes": 60,
+    "first_cells_per_axis": 32,
+    "refinement_factor": 2,
+    "last_mesh_completed_by_both": 512,
+    "next_incomplete_mesh": 1024,
+    "interrupted_process": "A-1024",
+    "initial_free_device_mib": 48519,
+    "initial_available_host_mib": 339998,
+    "shared_host_reserve_fraction": 0.25,
+    "interrupted_process_diagnostic": "eqiora._eqiora.ValidationError: EQ0901: Cartesian mesh vertex count 1050625 exceeds decoder limit 1000000"
+  }
+}

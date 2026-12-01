@@ -46,7 +46,7 @@ public component AffineStorage(
   state u: m on body in h1;
   initial { u = x; }
   law balance on body {
-    storage u;
+    storage 1[1] * u;
     flux -diffusivity * grad(u);
     source 0 [m / s];
   }
@@ -110,6 +110,116 @@ public component AffineStorage(
     let plan = resolved.as_spatial().unwrap();
     let initial = plan.initial_state(Some(0.0), Vec::new()).unwrap();
     let initial_values = initial.spatial_values().unwrap();
+    #[cfg(feature = "experimental-jax-diffsoup")]
+    {
+        let data = plan.experimental_jax_heat_export().unwrap();
+        assert_eq!(data["ndofs"], 9);
+        assert_eq!(data["dirichlet"].as_array().unwrap().len(), 8);
+        assert_eq!(data["parameters"].as_array().unwrap().len(), 1);
+        assert!(data["terms"].as_array().unwrap().iter().any(|t| {
+            t["positive"] == true
+                && t["expr"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|op| op[0] == "parameter")
+        }));
+        let coefficients = plan.experimental_jax_heat_native_coefficients(0.5).unwrap();
+        for (term, samples) in data["terms"].as_array().unwrap().iter().zip(coefficients) {
+            let expected = if term["input"] == "one" { 0.0 } else { 1.0 };
+            assert_eq!(samples.len(), 4);
+            assert!(samples.iter().all(|cell| cell.len()
+                == data["points"][0].as_array().unwrap().len()
+                && cell.iter().all(|value| *value == expected)));
+        }
+        // Constant unit rate integrates to the volume. The affine initial state has
+        // zero volume-integrated diffusion against the partition of unity.
+        let sample = plan
+            .experimental_jax_heat_native_residual(0., initial_values, &[1.; 9])
+            .unwrap();
+        assert!((sample.iter().sum::<f64>() - 1.).abs() < 1e-12);
+        // S=2 m and W=3 m^4/s multiply every physical weak equation by S/W.
+        // Current columns use normalized field coordinates in the native matrix;
+        // the independent rate columns are already coefficients of the SI rate.
+        let field = plan.fields().next().unwrap().0;
+        let scales = eqiora_realization::SymmetricCongruenceScaling::new(
+            [eqiora_realization::AlgebraicBlockScale::new(
+                eqiora_solver::AlgebraicBlock::Field(field),
+                eqiora_realization::PositivePhysicalScale::new(DynQuantity::new(
+                    2.,
+                    DimExponents::from_integers([0, 1, 0, 0, 0, 0, 0]).unwrap(),
+                ))
+                .unwrap(),
+            )],
+            eqiora_realization::PositivePhysicalScale::new(DynQuantity::new(
+                3.,
+                DimExponents::from_integers([0, 4, -1, 0, 0, 0, 0]).unwrap(),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+        let scaled = ResolvedCommonPlan::resolve(
+            &model,
+            cartesian_rectangle_resources(&geometry, [2, 2]),
+            CommonSpatialPolicy::Q1,
+            CommonSolvePolicy::Linear(linear.clone()),
+            Some(CommonScalingRequest::SymmetricCongruence(scales)),
+            Some(temporal.clone()),
+            &REFERENCE_LINEAR_SOLVER,
+            None,
+            None,
+        )
+        .unwrap();
+        let scaled = scaled.as_spatial().unwrap();
+        let scaled_data = scaled.experimental_jax_heat_export().unwrap();
+        assert_eq!(data["dirichlet"], scaled_data["dirichlet"]);
+        for (physical, scaled) in data["terms"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(scaled_data["terms"].as_array().unwrap())
+        {
+            let entry = |term: &serde_json::Value| term["weights"][0][0][0][0].as_f64().unwrap();
+            assert!((2. / 3. * entry(physical) - entry(scaled)).abs() < 1e-12);
+        }
+        let scaled_sample = scaled
+            .experimental_jax_heat_native_residual(0., initial_values, &[1.; 9])
+            .unwrap();
+        for (physical, scaled) in sample.iter().zip(scaled_sample) {
+            assert!((2. / 3. * physical - scaled).abs() < 1e-12);
+        }
+        // Both the trace value and its first time derivative vanish at export time.
+        // A fixed boundary lift still cannot represent this native law.
+        let changing_trace = compile_model(
+            "changing-trace.eqi",
+            &source.replace("trace(u) = 0 [m]", "trace(u) = time()*time()*1[m/s^2]"),
+            &geometry,
+            "AffineStorage",
+            &supports,
+            &[("diffusivity", DynQuantity::new(1.0, diffusion_dimension))],
+        );
+        let changing_plan = ResolvedCommonPlan::resolve(
+            &changing_trace,
+            cartesian_rectangle_resources(&geometry, [2, 2]),
+            CommonSpatialPolicy::Q1,
+            CommonSolvePolicy::Linear(linear.clone()),
+            None,
+            Some(temporal.clone()),
+            &REFERENCE_LINEAR_SOLVER,
+            None,
+            None,
+        )
+        .unwrap();
+        let err = changing_plan
+            .as_spatial()
+            .unwrap()
+            .experimental_jax_heat_export()
+            .unwrap_err();
+        assert!(
+            err.message()
+                .contains("experimental heat supports fixed Dirichlet")
+        );
+    }
     assert_eq!(initial_values.len(), vertex_points.len());
     for (point, value) in vertex_points.iter().zip(initial_values) {
         let expected = point[0];

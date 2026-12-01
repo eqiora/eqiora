@@ -1,0 +1,524 @@
+{
+  "check_commit": "e9fd38349bee35338c121b16261b70979dca359f",
+  "native_export_source_commit": "21c903bbfd35a2e3913aeecd79a1c15e8bd84078",
+  "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
+  "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
+  "runs": [
+    {
+      "case": "A",
+      "cells_per_axis": 2,
+      "parameters": [
+        1.0
+      ],
+      "quantities": [
+        "temperature",
+        "conductivity"
+      ],
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "diff_soup": "1.2.0",
+      "jax": "0.11.2",
+      "solver": "JIDA/klu",
+      "device": "cpu",
+      "requested": {
+        "rtol": 1e-12,
+        "atol": 0.001,
+        "dt0": 0.03125,
+        "hmin": 0.03125,
+        "hmax": 0.03125,
+        "max_order": 1,
+        "max_steps": 32,
+        "trace": true
+      },
+      "accepts": 16,
+      "rejects": 0,
+      "accepted_orders": [
+        1,
+        1,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "accepted_steps_s": [
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125
+      ],
+      "accepted_times_s": [
+        0.03125,
+        0.0625,
+        0.09375,
+        0.125,
+        0.15625,
+        0.1875,
+        0.21875,
+        0.25,
+        0.28125,
+        0.3125,
+        0.34375,
+        0.375,
+        0.40625,
+        0.4375,
+        0.46875,
+        0.5
+      ],
+      "accepted_alpha_s": [
+        -1.0,
+        -1.0,
+        -1.5,
+        -1.8333333333333333,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "proposed_next_orders": [
+        1,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "independent_backward_euler": [
+        [
+          300.0203358005353,
+          300.03987619690895
+        ],
+        [
+          0.019562969593244786,
+          0.03906322119584453
+        ]
+      ],
+      "native_absolute_errors": [
+        [
+          5.684341886080802e-14,
+          5.684341886080802e-14
+        ],
+        [
+          1.2102471802499792e-13,
+          1.2079920397312094e-13
+        ]
+      ],
+      "jida_absolute_errors": [
+        [
+          8.403300341797149e-06,
+          9.553133395456825e-08
+        ],
+        [
+          1.889381440195112e-05,
+          5.423263524789723e-07
+        ]
+      ],
+      "absolute_error_budget": 4.936424205265939e-09,
+      "matched_grid": true,
+      "matched_method": false
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 2,
+      "parameters": [
+        1.0,
+        0.5
+      ],
+      "quantities": [
+        "temperature",
+        "conductivity",
+        "slope"
+      ],
+      "output_times_s": [
+        0.25,
+        0.5
+      ],
+      "diff_soup": "1.2.0",
+      "jax": "0.11.2",
+      "solver": "JIDA/klu",
+      "device": "cpu",
+      "requested": {
+        "rtol": 1e-12,
+        "atol": 0.001,
+        "dt0": 0.03125,
+        "hmin": 0.03125,
+        "hmax": 0.03125,
+        "max_order": 1,
+        "max_steps": 32,
+        "trace": true
+      },
+      "accepts": 16,
+      "rejects": 0,
+      "accepted_orders": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "accepted_steps_s": [
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125
+      ],
+      "accepted_times_s": [
+        0.03125,
+        0.0625,
+        0.09375,
+        0.125,
+        0.15625,
+        0.1875,
+        0.21875,
+        0.25,
+        0.28125,
+        0.3125,
+        0.34375,
+        0.375,
+        0.40625,
+        0.4375,
+        0.46875,
+        0.5
+      ],
+      "accepted_alpha_s": [
+        -1.0,
+        -1.0,
+        -1.5,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.8333333333333333,
+        -1.8333333333333333,
+        -1.8333333333333333,
+        -1.8333333333333333,
+        -1.8333333333333333
+      ],
+      "proposed_next_orders": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "independent_backward_euler": [
+        [
+          300.0228020729264,
+          300.04982365922393
+        ],
+        [
+          0.019543202405232166,
+          0.038934563685128105
+        ],
+        [
+          0.004928214137027809,
+          0.019830787398274447
+        ]
+      ],
+      "native_absolute_errors": [
+        [
+          5.684341886080802e-14,
+          5.684341886080802e-14
+        ],
+        [
+          8.326325739993479e-14,
+          8.340550472496489e-14
+        ],
+        [
+          4.3879830324833335e-14,
+          3.804248582817138e-14
+        ]
+      ],
+      "jida_absolute_errors": [
+        [
+          2.6772429464472225e-05,
+          4.0644315618010296e-05
+        ],
+        [
+          1.0367036465452895e-05,
+          3.23485486360825e-05
+        ],
+        [
+          5.322506904454488e-05,
+          6.515290641969512e-05
+        ]
+      ],
+      "absolute_error_budget": 4.936424205265939e-09,
+      "matched_grid": true,
+      "matched_method": false
+    }
+  ],
+  "isolated_order_control": {
+    "description": "CPU-only diagnostic using a private copy of release 1.2.0. Same inputs, solver, tolerances, time grid, and native reference as the corresponding release run. Only the accepted-step selector receives the configured maximum order. No timings were collected with this copy.",
+    "upstream_commit": "5aad1de42edf269de0c784c2071e2e2b1456606d",
+    "upstream_git_blob": "98c430c82bc4e2bc83db2b3a2171aa84816bc4a9",
+    "original_sha256": "3f5d131900f1426f30ebbdabbcad9fa5b20352a78260291b46aecd91e09e3358",
+    "modified_sha256": "bd3858e80ef7162e179a06fa472db3e6d2daceb4dca65a6873d2bd5f82a8b1b8",
+    "file": "diff_soup/timestepping/vsvo/engines/ida/step.py",
+    "unified_diff": "--- a/diff_soup/timestepping/vsvo/engines/ida/step.py\n+++ b/diff_soup/timestepping/vsvo/engines/ida/step.py\n@@ -274,0 +275 @@\n+    max_order: int = eqx.field(static=True)\n@@ -541,0 +543 @@\n+            max_order=cfg.max_order,\n@@ -696,0 +699 @@\n+            max_order=cfg.max_order,\n@@ -963,0 +967 @@\n+            maxord=carry.max_order,\n@@ -1172,0 +1177 @@\n+            max_order=carry.max_order,\n",
+    "runs": [
+      {
+        "case": "A",
+        "accepts": 16,
+        "rejects": 0,
+        "accepted_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "proposed_next_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted_alpha_s": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "accepted_times_s": [
+          0.03125,
+          0.0625,
+          0.09375,
+          0.125,
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.28125,
+          0.3125,
+          0.34375,
+          0.375,
+          0.40625,
+          0.4375,
+          0.46875,
+          0.5
+        ],
+        "jida_absolute_errors": [
+          [
+            5.684341886080802e-14,
+            5.684341886080802e-14
+          ],
+          [
+            1.0630385460785874e-14,
+            1.3510026430907374e-14
+          ]
+        ],
+        "matched_grid": true,
+        "matched_method": true
+      },
+      {
+        "case": "B",
+        "accepts": 16,
+        "rejects": 0,
+        "accepted_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "proposed_next_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted_alpha_s": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "accepted_times_s": [
+          0.03125,
+          0.0625,
+          0.09375,
+          0.125,
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.28125,
+          0.3125,
+          0.34375,
+          0.375,
+          0.40625,
+          0.4375,
+          0.46875,
+          0.5
+        ],
+        "jida_absolute_errors": [
+          [
+            0.0,
+            5.684341886080802e-14
+          ],
+          [
+            2.440062041308977e-14,
+            2.327998904760875e-14
+          ],
+          [
+            2.9368868448287344e-15,
+            3.4035274598664955e-15
+          ]
+        ],
+        "matched_grid": true,
+        "matched_method": true
+      }
+    ]
+  },
+  "trace_fields": "accepted_steps_s are differences of accepted endpoints from t=0; accepted_orders are decoded from IDA alpha_s = -sum(1/j, j=1..k). The check verifies cj times the elapsed step equals -alpha_s. diff-soup 1.2.0 writes its post-controller proposal in header.k, reported here as proposed_next_orders."
+}

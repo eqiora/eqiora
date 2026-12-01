@@ -1,0 +1,316 @@
+{
+  "benchmark_commit": "49cbe4ea1b6ce14988dc426fb6cc19a0b22e9a4b",
+  "native_export_source_commit": "21c903bbfd35a2e3913aeecd79a1c15e8bd84078",
+  "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
+  "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
+  "host": "nvidia7",
+  "cpu": "Intel Xeon Gold 6346",
+  "native_policy_controls_at_16": {
+    "fixture_commit": "47cc7c6d07c646ff414d7c27afbb5ce91ae4b275",
+    "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
+    "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
+    "method": "Start from models.native.resolve_model(case, 16, 1/32, workers=8). Use eqiora.resolve on the same model and mesh with Q1 and BackwardEuler(step_s=1/32). For each row request solve.Linear with the named algorithm and preconditioner, reference provider, reproducible reduction, eight workers, relative_tolerance=1e-12, absolute_tolerance=1e-14 and maximum_iterations=1000. In each admitted plan, evaluate the native differentiation program at 70% of the generating parameters for steps 8 and 16. The field and all gradients are checked at every free vertex.",
+    "runs": [
+      {
+        "case": "A",
+        "cells_per_axis": 16,
+        "workers": 8,
+        "output_times_s": [
+          0.25,
+          0.5
+        ],
+        "step_s": 0.03125,
+        "steps": 16,
+        "parameter_names": [
+          "conductivity"
+        ],
+        "parameters": [
+          0.7
+        ],
+        "controls": [
+          {
+            "algorithm": "ConjugateGradient",
+            "preconditioner": "Jacobi",
+            "resolved": false,
+            "diagnostic": "EQ0807: eqiora.solver-planning/v12 rejected solver plan: profile.complete-diagonal-required"
+          },
+          {
+            "algorithm": "ConjugateGradient",
+            "preconditioner": "Identity",
+            "resolved": false,
+            "diagnostic": "EQ0807: solver backend does not support the exact SolverCapability { scalar_domain: Real, algorithm: ConjugateGradient, operator_properties: General, preconditioner: Identity, reduction: Reproducible, scalar_type: F64 } tuple"
+          },
+          {
+            "algorithm": "BiConjugateGradientStabilized",
+            "preconditioner": "Jacobi",
+            "resolved": false,
+            "diagnostic": "EQ0807: eqiora.solver-planning/v12 rejected solver plan: profile.complete-diagonal-required"
+          },
+          {
+            "algorithm": "BiConjugateGradientStabilized",
+            "preconditioner": "Identity",
+            "resolved": true,
+            "resolved_solver": "bicgstab",
+            "max_abs_errors_by_quantity_then_time": [
+              [
+                4.285640278567371e-05,
+                7.711055570780445e-05
+              ],
+              [
+                5.022495874216354e-05,
+                9.646572739265002e-05
+              ]
+            ],
+            "absolute_limits": [
+              0.0002187500000002274,
+              0.000625
+            ],
+            "within_error_limits": true,
+            "receipts": {
+              "forward": {
+                "adapter": "eqiora.rayon",
+                "workers": 8,
+                "verification_adapter": "eqiora.rayon",
+                "verification_workers": 8
+              },
+              "conductivity": {
+                "adapter": "eqiora.rayon",
+                "workers": 8,
+                "verification_adapter": "eqiora.rayon",
+                "verification_workers": 8
+              }
+            }
+          }
+        ]
+      },
+      {
+        "case": "B",
+        "cells_per_axis": 16,
+        "workers": 8,
+        "output_times_s": [
+          0.25,
+          0.5
+        ],
+        "step_s": 0.03125,
+        "steps": 16,
+        "parameter_names": [
+          "conductivity",
+          "slope"
+        ],
+        "parameters": [
+          0.7,
+          0.35
+        ],
+        "controls": [
+          {
+            "algorithm": "ConjugateGradient",
+            "preconditioner": "Jacobi",
+            "resolved": false,
+            "diagnostic": "EQ0807: eqiora.solver-planning/v12 rejected solver plan: profile.complete-diagonal-required"
+          },
+          {
+            "algorithm": "ConjugateGradient",
+            "preconditioner": "Identity",
+            "resolved": false,
+            "diagnostic": "EQ0807: solver backend does not support the exact SolverCapability { scalar_domain: Real, algorithm: ConjugateGradient, operator_properties: General, preconditioner: Identity, reduction: Reproducible, scalar_type: F64 } tuple"
+          },
+          {
+            "algorithm": "BiConjugateGradientStabilized",
+            "preconditioner": "Jacobi",
+            "resolved": false,
+            "diagnostic": "EQ0807: eqiora.solver-planning/v12 rejected solver plan: profile.complete-diagonal-required"
+          },
+          {
+            "algorithm": "BiConjugateGradientStabilized",
+            "preconditioner": "Identity",
+            "resolved": true,
+            "resolved_solver": "bicgstab",
+            "max_abs_errors_by_quantity_then_time": [
+              [
+                8.73434138952689e-05,
+                0.00013718722675548634
+              ],
+              [
+                1.2725958706402349e-05,
+                4.915714670465643e-05
+              ],
+              [
+                0.00010877947992528163,
+                0.0001497170833428818
+              ]
+            ],
+            "absolute_limits": [
+              0.0002734375,
+              0.000625,
+              0.0003125
+            ],
+            "within_error_limits": true,
+            "receipts": {
+              "forward": {
+                "adapter": "eqiora.rayon",
+                "workers": 8,
+                "verification_adapter": "eqiora.rayon",
+                "verification_workers": 8
+              },
+              "conductivity": {
+                "adapter": "eqiora.rayon",
+                "workers": 8,
+                "verification_adapter": "eqiora.rayon",
+                "verification_workers": 8
+              },
+              "slope": {
+                "adapter": "eqiora.rayon",
+                "workers": 8,
+                "verification_adapter": "eqiora.rayon",
+                "verification_workers": 8
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "native": [
+    {
+      "case": "A",
+      "cells_per_axis": 512,
+      "free_vertices": 261121,
+      "parameters": {
+        "conductivity": 1.0
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          5.473185638038558e-08,
+          8.301412890432402e-08
+        ],
+        "conductivity": [
+          1.524778404145971e-07,
+          2.526938769377429e-07
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.0003125,
+        "conductivity": 0.000625
+      },
+      "within_error_limits": true,
+      "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
+      "plan_identity": "aa1cd8a70d91f3e1cf84947c82375c0167743b1c8dfab6cf2bb2400f7e06661b",
+      "max_temperature_change_from_cached_default_K": 0.009375055794691889,
+      "program_reused": true,
+      "program_defaults": {
+        "conductivity": 0.7
+      },
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "execution_provider": "eqiora.rayon",
+      "placement": "host-threaded",
+      "requested_workers": 8,
+      "plan_workers": 8,
+      "primal_adapters": [
+        "eqiora.rayon"
+      ],
+      "jvp_adapters": [
+        "eqiora.rayon"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        },
+        "conductivity": {
+          "adapter": "eqiora.rayon",
+          "workers": 8,
+          "verification_adapter": "eqiora.rayon",
+          "verification_workers": 8
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "bicgstab",
+      "solver_backend": "eqiora.reference",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "reproducible",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 2624.9750235769898,
+      "cold_s": 3021.9922564999433,
+      "warm_s": [
+        3688.1711728889495,
+        3690.352106777951,
+        2978.12351528008
+      ],
+      "time_to_first_result_s": 5646.967280076933,
+      "warm_median_s": 3688.1711728889495,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 8883347456,
+      "benchmark_commit": "49cbe4ea1b6ce14988dc426fb6cc19a0b22e9a4b",
+      "process_cpu_observation": {
+        "case": "A",
+        "cells_per_axis": 512,
+        "workers": 8,
+        "counter": "Linux /proc/PID/stat user and system CPU ticks since launch",
+        "clock_ticks_per_second": 100,
+        "first_observation_elapsed_s": 13782.138573933044,
+        "seconds_from_last_sample_to_exit_notification": 0.23267610103357583,
+        "last_live_sample": {
+          "elapsed_s": 16006.753060052055,
+          "all_threads_cpu_s": 20260.42,
+          "main_thread_cpu_s": 14870.49,
+          "average_logical_cpus": 1.265742023006764
+        }
+      }
+    }
+  ],
+  "failed_attempts": [
+    {
+      "case": "B",
+      "cells_per_axis": 512,
+      "requested_workers": 8,
+      "allowed_host_cpus": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "benchmark_commit": "49cbe4ea1b6ce14988dc426fb6cc19a0b22e9a4b",
+      "solver": "bicgstab",
+      "max_iterations": 1000,
+      "relative_tolerance": 1e-12,
+      "absolute_tolerance": 1e-14,
+      "phase": "compile default trajectory",
+      "diagnostic": "eqiora._eqiora.ExecutionError: EQ0802: BiCGSTAB reached 1000 iterations: reported residual 1.4031675714695722e-7, true residual 1.4031811261464645e-7, target 1.203501189609833e-8"
+    }
+  ],
+  "pending": [
+    {
+      "case": "B",
+      "cells_per_axis": 512,
+      "max_iterations": 2000
+    }
+  ]
+}

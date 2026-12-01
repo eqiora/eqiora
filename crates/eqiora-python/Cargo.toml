@@ -12,6 +12,9 @@ publish = false
 name = "_eqiora"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+experimental-jax-diffsoup = ["eqiora-numerics/experimental-jax-diffsoup"]
+
 [dependencies]
 eqiora = { workspace = true, features = ["diffsol", "sundials", "faer", "rayon", "hdf5", "package-filesystem"] }
 eqiora-numerics.workspace = true

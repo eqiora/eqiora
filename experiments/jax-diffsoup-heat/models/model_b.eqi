@@ -1,0 +1,37 @@
+public component HeatB(
+  support body: volume(ambient_dimension = 2),
+  support left: boundary(parent = body), support right: boundary(parent = body),
+  support bottom: boundary(parent = body), support top: boundary(parent = body),
+  parameter conductivity: W/(m*K),
+  parameter slope: W/(m*K)
+) {
+  variable bx: 1 on body in smooth;
+  variable by: 1 on body in smooth;
+  variable k: W/(m*K) on body in smooth;
+  variable amplitude: 1 on body in smooth;
+  variable heating: W/m^3 on body in smooth;
+  relation x_factor on body { bx = coordinate(0)/1[m] * (1 - coordinate(0)/1[m]); }
+  relation y_factor on body { by = coordinate(1)/1[m] * (1 - coordinate(1)/1[m]); }
+  relation conductivity_value on body { k = conductivity + slope * coordinate(0)/1[m]; }
+  relation time_factor on body {
+    amplitude = (time()/1[s]) * (conductivity + slope * time()/1[s]) / 1[W/(m*K)];
+  }
+  relation source_value on body {
+    heating = 1[W/m^3] / 1[W/(m*K)] * (
+      (conductivity + 2*slope*time()/1[s]) * bx*by
+      + amplitude * (2*k*(bx+by) - slope*(1 - 2*coordinate(0)/1[m])*by)
+    );
+  }
+
+  state temperature: K on body in h1;
+  initial { temperature = 300[K]; }
+  law heat on body {
+    storage 1[J/(m^3*K)] * temperature;
+    flux -k * grad(temperature);
+    source heating;
+  }
+  relation left_value on left { trace(temperature) = 300[K]; }
+  relation right_value on right { trace(temperature) = 300[K]; }
+  relation bottom_value on bottom { trace(temperature) = 300[K]; }
+  relation top_value on top { trace(temperature) = 300[K]; }
+}

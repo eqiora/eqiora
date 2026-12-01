@@ -68,6 +68,13 @@ pub(in crate::form_compiler) fn project<S: Coefficient>(
 }
 
 impl<S: Coefficient> AffineData<S> {
+    /// The coefficient or offset of this affine projection is a fixed number.
+    /// No prescribed inputs or derivative evaluation domains need to be retained.
+    #[cfg(feature = "experimental-jax-diffsoup")]
+    pub(super) fn is_fixed_projection(&self) -> bool {
+        self.row.bindings.is_empty() && self.tangent.is_none()
+    }
+
     pub(super) fn inputs_bound(&self) -> bool {
         self.row
             .bindings
