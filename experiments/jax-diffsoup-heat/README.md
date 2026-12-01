@@ -291,10 +291,15 @@ equation by backward Euler. The largest native absolute difference was
 We requested JIDA/KLU with `max_order=1` and the initial, minimum and
 maximum steps all set to 1/32 s. Both models accepted the prescribed 16
 steps with zero retries. The accepted-step trace used order 2 or 3 on six
-steps for A and twelve for B. The maximum temperature differences from the
+steps for A and eleven for B. The maximum temperature differences from the
 discrete backward-Euler solution were 8.40e-6 K and 4.06e-5 K. The
 parameter derivatives also differed. A timing on this grid would still
 compare different time methods.
+
+We recovered each order from the BDF coefficient used in the step and checked
+the step width against the elapsed time. The release trace header stores the
+order proposed for the following step. [IDA coefficients](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/coeffs.py#L144-L154) · [Trace writer](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/common/_driver_loop.py#L1187-L1195)
+
 The release's accepted-step update calls the order selector without passing
 the requested maximum. [Call site](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/step.py#L954-L964) · [Selector default](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/diff_soup/timestepping/vsvo/engines/ida/complete_step.py#L144-L155)
 

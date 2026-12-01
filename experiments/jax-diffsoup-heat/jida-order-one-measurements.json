@@ -1,5 +1,5 @@
 {
-  "check_commit": "ce68b00b676fef0f4a58b3f129dfc02f65ba3ea4",
+  "check_commit": "e9fd38349bee35338c121b16261b70979dca359f",
   "native_export_source_commit": "21c903bbfd35a2e3913aeecd79a1c15e8bd84078",
   "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
   "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
@@ -36,13 +36,13 @@
       "rejects": 0,
       "accepted_orders": [
         1,
+        1,
         2,
         3,
         2,
         2,
         2,
         2,
-        1,
         1,
         1,
         1,
@@ -87,6 +87,42 @@
         0.4375,
         0.46875,
         0.5
+      ],
+      "accepted_alpha_s": [
+        -1.0,
+        -1.0,
+        -1.5,
+        -1.8333333333333333,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "proposed_next_orders": [
+        1,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
       ],
       "independent_backward_euler": [
         [
@@ -156,6 +192,7 @@
       "rejects": 0,
       "accepted_orders": [
         1,
+        1,
         2,
         1,
         1,
@@ -169,8 +206,7 @@
         3,
         3,
         3,
-        3,
-        2
+        3
       ],
       "accepted_steps_s": [
         0.03125,
@@ -207,6 +243,42 @@
         0.4375,
         0.46875,
         0.5
+      ],
+      "accepted_alpha_s": [
+        -1.0,
+        -1.0,
+        -1.5,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.5,
+        -1.8333333333333333,
+        -1.8333333333333333,
+        -1.8333333333333333,
+        -1.8333333333333333,
+        -1.8333333333333333
+      ],
+      "proposed_next_orders": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
       ],
       "independent_backward_euler": [
         [
@@ -286,6 +358,42 @@
           1,
           1
         ],
+        "proposed_next_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted_alpha_s": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
         "accepted_times_s": [
           0.03125,
           0.0625,
@@ -339,6 +447,42 @@
           1,
           1
         ],
+        "proposed_next_orders": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "accepted_alpha_s": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
         "accepted_times_s": [
           0.03125,
           0.0625,
@@ -375,5 +519,6 @@
         "matched_method": true
       }
     ]
-  }
+  },
+  "trace_fields": "accepted_steps_s are differences of accepted endpoints from t=0; accepted_orders are decoded from IDA alpha_s = -sum(1/j, j=1..k). The check verifies cj times the elapsed step equals -alpha_s. diff-soup 1.2.0 writes its post-controller proposal in header.k, reported here as proposed_next_orders."
 }
