@@ -87,7 +87,18 @@ for case in A B; do
 done
 ```
 
-Use `benchmark.py` with `--linear cudss` for first-call and warm timings.
+To reproduce the completed full-field measurements, start a separate process
+for each model and mesh on the allocated GPU.
+
+```sh
+set -e
+for cells in 32 64 128 256 512; do
+    for case in A B; do
+        python benchmark.py "$case" --cells "$cells" --linear cudss --repeats 3
+    done
+done
+```
+
 The GPU report includes JAX allocator statistics and samples the process's
 device memory with `nvidia-smi` every 100 ms. Short-lived peaks can fall
 between samples.
@@ -211,59 +222,56 @@ after a model edit. Its millisecond timings included a cached forward
 trajectory. The corrected comparison checks the cached and timed fields
 directly. [Original GPU measurements and native rebuild control](cpu-gpu-16-measurements.json)
 
-### CPU performance through 64×64
+### Full-field performance as the mesh grows
 
-Each entry is the median of three warm calls for the full temperature field
-and all parameter gradients. All runs used the same eight logical CPUs and
-met the same analytic error limits at both output times. Native used
-16 backward-Euler steps and BiCGSTAB. The JAX path used adaptive JIDA
-and the KLU sparse direct solver. These timings cover both assembly and
-solution. They compare the complete methods available to a user.
+Each time is the median of three warm evaluations in seconds, including
+the full temperature field and every parameter gradient on the host.
+Every reported evaluation met the same analytic error limits at 0.25 and
+0.5 s. A dash marks a configuration without a measurement. Each fresh
+process ran on eight logical CPUs of the same Xeon. Runs through 128×128
+used CPUs 0–7. Native used 16 backward-Euler
+steps with BiCGSTAB. JAX used adaptive JIDA with KLU on CPU or cuDSS on GPU.
 
-| Model | Mesh | Interior vertices | Native, 1 worker (s) | Native, 8 workers (s) | JAX/KLU on CPU (s) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| A | 16×16 | 225 | 2.335 | 2.899 | 0.153 |
-| A | 32×32 | 961 | 9.81 | 11.15 | 0.569 |
-| A | 64×64 | 3,969 | 37.28 | 43.94 | 2.518 |
-| B | 16×16 | 225 | 4.562 | 4.935 | 0.336 |
-| B | 32×32 | 961 | 16.28 | 19.70 | 1.163 |
-| B | 64×64 | 3,969 | 67.61 | 74.81 | 5.087 |
+| Model | Mesh | Interior vertices | Native, 1 worker (s) | Native, 8 workers (s) | JAX CPU/KLU (s) | JAX GPU/cuDSS (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| A | 16×16 | 225 | 2.335 | 2.899 | 0.1534 | 0.03732 |
+| A | 32×32 | 961 | 9.805 | 11.15 | 0.5688 | 0.04144 |
+| A | 64×64 | 3,969 | 37.28 | 43.94 | 2.518 | 0.06841 |
+| A | 128×128 | 16,129 | 150.8 | 165.1 | 7.038 | 0.123 |
+| A | 256×256 | 65,025 | — | — | — | 0.363 |
+| A | 512×512 | 261,121 | — | — | — | 1.483 |
+| B | 16×16 | 225 | 4.562 | 4.935 | 0.336 | 0.09414 |
+| B | 32×32 | 961 | 16.28 | 19.7 | 1.163 | 0.09267 |
+| B | 64×64 | 3,969 | 67.61 | 74.81 | 5.087 | 0.1419 |
+| B | 128×128 | 16,129 | 260.2 | 284.1 | 15.93 | 0.2805 |
+| B | 256×256 | 65,025 | — | — | — | 0.8035 |
+| B | 512×512 | 261,121 | — | — | — | 3.308 |
 
-One native worker finished sooner than eight throughout. Even with one
-worker, the native times were about 13–17 times the JAX/KLU warm times. At
-16×16, keeping the JAX residual and JIDA integrator and moving from CPU/KLU
-to GPU/cuDSS reduced warm time by a further factor of 4.11 for A and
-3.57 for B. The CPU/KLU first results took 9.05 and 11.60 s. Applying the
-same first-result-plus-warm-median estimate as above, GPU/cuDSS overtakes
-CPU/KLU on full-field calls 24 and 11, respectively. The GPU refinement below measures larger grids.
+At 128×128 the GPU took 0.123 s for A and 0.281 s for B,
+compared with 165.1 s and 284.1 s for eight native workers. One native worker finished sooner than eight on all four
+jointly tested meshes for both models. On the eight-worker runs the
+linear solves and their residual verification reported eight workers at
+every step. Across the complete native B benchmark, Linux process CPU
+time divided by elapsed wall time gave 1.23 logical CPUs on average
+with eight workers and 1.00 with one. This includes serial assembly,
+setup and acceptance checks. It does not isolate any one operation.
 
-### Single-GPU refinement through 512×512
+At 512×512 the first GPU result took 168.7 s for A and 170.8 s for B,
+including mesh setup and compilation. Both processes peaked at 4,746 MiB
+of sampled GPU memory. The next doubling requested 1,050,625 vertices.
+Eqiora stopped before the GPU solve at its 1,000,000-vertex decoder limit
+(EQ0901).
+The measurements establish a lower bound on device capacity. The RFC's
+speed comparison at the largest grid the GPU can solve remains open.
 
-All field and gradient errors passed the analytic budgets at both output
-times. The following medians include the host copies, after one cold call
-per fresh process. The first-result times include mesh setup and compilation.
+![Warm solve and all parameter gradients versus cells per side for native CPU workers, JAX on CPU and JAX on GPU.](native-cpu-scaling.png)
 
-| Cells per axis | Model A warm (s) | Model B warm (s) | Model A first result (s) | Model B first result (s) |
-| ---: | ---: | ---: | ---: | ---: |
-| 32 | 0.04144 | 0.09267 | 11.66 | 15.32 |
-| 64 | 0.06841 | 0.1419 | 12.81 | 15.28 |
-| 128 | 0.123 | 0.2805 | 20.15 | 22.03 |
-| 256 | 0.363 | 0.8035 | 51.39 | 50.98 |
-| 512 | 1.483 | 3.308 | 168.7 | 170.8 |
-
-At 512×512 both runs returned the fields at 261,121 interior vertices.
-Peak sampled device use was 4,746 MiB for each. On the next doubling the
-Cartesian mesher rejected the 1,050,625 vertices at its 1,000,000-vertex
-decoder limit (EQ0901), before the GPU solve. The largest supported grid
-in this doubling series is 512×512. The GPU's hardware capacity remains
-unmeasured. [Samples, settings, memory and stop reason](gpu-scaling-measurements.json)
-
-![Median and range of three CPU heat solve and gradient timings for JAX/KLU and one or eight native workers.](native-cpu-scaling.png)
-
-[JAX CPU samples, fit traces and errors](jax-cpu-measurements.json)
-· [Native samples, errors, worker counts and memory](native-program-measurements.json)
-· [Original 32×32 rebuild control](native-32-measurements.json)
-· [Reproduce the native timing](models/README.md#native-cpu-timing)
+[GPU scaling and fit traces](gpu-scaling-measurements.json) ·
+[128×128 CPU samples and process CPU times](cpu-128-measurements.json) ·
+[Earlier JAX CPU samples](jax-cpu-measurements.json) ·
+[Earlier native samples](native-program-measurements.json) ·
+[32×32 rebuild control](native-32-measurements.json) ·
+[Reproduce native timings](models/README.md#native-cpu-timing)
 
 ### Native linear solver control
 
