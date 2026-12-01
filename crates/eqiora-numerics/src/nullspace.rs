@@ -281,15 +281,15 @@ impl BorderedStorage {
             values: Vec::new(),
             rhs: system.right_hand_side().to_vec(),
         };
-        for row in 0..n {
+        for (row, &weight) in constraint.weights.iter().enumerate() {
             let range = system.row_offsets()[row]..system.row_offsets()[row + 1];
             result
                 .columns
                 .extend_from_slice(&system.column_indices()[range.clone()]);
             result.values.extend_from_slice(&system.values()[range]);
-            if constraint.weights[row] != 0.0 {
+            if weight != 0.0 {
                 result.columns.push(n);
-                result.values.push(constraint.weights[row]);
+                result.values.push(weight);
             }
             result.offsets.push(result.values.len());
         }

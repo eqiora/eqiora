@@ -324,7 +324,7 @@ impl PyLinear {
 #[pymethods]
 impl PyLinear {
     #[new]
-    #[pyo3(signature = (*, relative_tolerance, absolute_tolerance, maximum_iterations, objective=None, algorithm=None, preconditioner=None, reduction=None, provider=None, cost=None))]
+    #[pyo3(signature = (*, relative_tolerance, absolute_tolerance, maximum_iterations, objective=None, algorithm=None, preconditioner=None, reduction=None, provider=None, cost=None, workers=1))]
     #[allow(
         clippy::too_many_arguments,
         reason = "one explicit exact tuple or ranked objective accompanies common controls"
@@ -340,6 +340,7 @@ impl PyLinear {
         reduction: Option<PyReduction>,
         provider: Option<PySolverProvider>,
         cost: Option<super::cost::PySolverCost>,
+        workers: usize,
     ) -> PyResult<Self> {
         let maximum_iterations = NonZeroUsize::new(maximum_iterations)
             .ok_or_else(|| PyTypeError::new_err("maximum_iterations must be a positive integer"))?;
@@ -358,7 +359,21 @@ impl PyLinear {
             Some(cost) => native.with_cost(cost.native),
             None => native,
         };
-        Ok(Self { native })
+        let workers = NonZeroUsize::new(workers)
+            .ok_or_else(|| PyTypeError::new_err("workers must be a positive integer"))?;
+        let execution = if workers == NonZeroUsize::MIN {
+            eqiora::solver::SERIAL_EXECUTION_PROVIDER
+        } else {
+            eqiora::backends::rayon::RAYON_EXECUTION_PROVIDER
+        };
+        Ok(Self {
+            native: native.with_execution(execution, workers),
+        })
+    }
+
+    #[getter]
+    fn workers(&self) -> usize {
+        self.native.execution().1.get()
     }
 
     #[getter]
@@ -418,6 +433,7 @@ impl PyLinear {
         self.relative_tolerance().to_bits().hash(&mut hasher);
         self.absolute_tolerance().to_bits().hash(&mut hasher);
         self.maximum_iterations().hash(&mut hasher);
+        self.workers().hash(&mut hasher);
         self.objective().hash(&mut hasher);
         self.native.cost().hash(&mut hasher);
         self.algorithm().hash(&mut hasher);

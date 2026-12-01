@@ -6,7 +6,7 @@ use cancellation::NativeRunCancellation;
 mod request;
 mod worker;
 pub(crate) use request::spatial_request;
-pub(crate) use worker::{resolved_linear_backend, run_mapped_time};
+pub(crate) use worker::{resolved_linear_backend, run_mapped_time, serial_solver};
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};

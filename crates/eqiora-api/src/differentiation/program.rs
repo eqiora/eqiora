@@ -40,7 +40,31 @@ impl DifferentiableProgram {
             inputs,
             outputs,
             quadratures,
-            backend,
+            DifferentiationBackend::Static(backend),
+        )
+    }
+
+    /// Compile a stationary Plan with a solver retained by the Program and its evaluations.
+    ///
+    /// # Errors
+    /// Uses the same selection, state and acceptance checks as [`Self::compile`].
+    pub fn compile_with_shared_backend(
+        plan: ResolvedCommonPlan,
+        inputs: &[ModelEntityRef<Id<kinds::Parameter>>],
+        outputs: &[ModelEntityRef],
+        quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
+        initial: Option<CommonInitialState<'static>>,
+        backend: Arc<dyn LinearSolverBackend + Send + Sync>,
+    ) -> Result<Self, Vec<Diagnostic>> {
+        Self::compile_context(
+            Context::Stationary {
+                plan: std::borrow::Cow::Owned(plan),
+                initial,
+            },
+            inputs,
+            outputs,
+            quadratures,
+            DifferentiationBackend::Shared(backend),
         )
     }
 
@@ -63,7 +87,27 @@ impl DifferentiableProgram {
             inputs,
             outputs,
             quadratures,
-            backend,
+            DifferentiationBackend::Static(backend),
+        )
+    }
+
+    /// Compile a trajectory with a solver retained by the Program and its evaluations.
+    ///
+    /// # Errors
+    /// Uses the same selection, state and acceptance checks as [`Self::compile_run`].
+    pub fn compile_run_with_shared_backend(
+        request: crate::RunRequest,
+        inputs: &[ModelEntityRef<Id<kinds::Parameter>>],
+        outputs: &[ModelEntityRef],
+        quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
+        backend: Arc<dyn LinearSolverBackend + Send + Sync>,
+    ) -> Result<Self, Vec<Diagnostic>> {
+        Self::compile_context(
+            Context::Run(std::borrow::Cow::Owned(request)),
+            inputs,
+            outputs,
+            quadratures,
+            DifferentiationBackend::Shared(backend),
         )
     }
 
@@ -72,11 +116,11 @@ impl DifferentiableProgram {
         inputs: &[ModelEntityRef<Id<kinds::Parameter>>],
         outputs: &[ModelEntityRef],
         quadratures: HashMap<Id<kinds::Domain>, QuadratureRule>,
-        backend: &'static dyn LinearSolverBackend,
+        backend: DifferentiationBackend,
     ) -> Result<Self, Vec<Diagnostic>> {
         let identity =
             DifferentiableProgramIdentity::from_context(&context, inputs, outputs, &quadratures)?;
-        if context.plan().linear_solver_provider() != Some(backend.provider()) {
+        if context.plan().linear_solver_provider() != Some(backend.as_ref().provider()) {
             return Err(single(invalid(
                 "differentiable backend must match the exact Plan provider",
             )));
@@ -97,7 +141,7 @@ impl DifferentiableProgram {
             None,
             &outputs,
             identity.observation_quadratures(),
-            backend,
+            backend.as_ref(),
         )
         .map_err(single)?;
         let projection = OutputProjection::new(
@@ -116,7 +160,6 @@ impl DifferentiableProgram {
         Ok(Self {
             identity,
             context,
-            backend,
             default,
         })
     }
@@ -174,7 +217,7 @@ impl DifferentiableProgram {
                 .map(DifferentiableValueSignature::entity)
                 .collect::<Vec<_>>(),
             self.identity.observation_quadratures(),
-            self.backend,
+            self.default.backend.as_ref(),
         )
         .map_err(single)?;
         if native.parameter_values().len() != parameters.len()
@@ -197,8 +240,13 @@ impl DifferentiableProgram {
                 .collect::<Vec<_>>(),
         )
         .map_err(single)?;
-        DifferentiableEvaluation::accept(self.identity.clone(), native, projection, self.backend)
-            .map_err(single)
+        DifferentiableEvaluation::accept(
+            self.identity.clone(),
+            native,
+            projection,
+            self.default.backend.clone(),
+        )
+        .map_err(single)
     }
 
     /// Return the accepted default output.
@@ -229,7 +277,7 @@ impl DifferentiableEvaluation {
         identity: DifferentiableProgramIdentity,
         native: NativeEvaluation,
         projection: OutputProjection,
-        backend: &'static dyn LinearSolverBackend,
+        backend: DifferentiationBackend,
     ) -> Result<Self, Diagnostic> {
         for point in native.points() {
             if point.receipt().is_some_and(|receipt| {

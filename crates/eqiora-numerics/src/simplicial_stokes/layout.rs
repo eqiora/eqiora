@@ -243,8 +243,7 @@ impl MixedLayout {
     ) {
         for vertex in vertices {
             let vertex = vertex.index();
-            for component in 0..COMPONENTS {
-                let dof = self.reduced_vertex_velocity[vertex][component];
+            for (component, &dof) in self.reduced_vertex_velocity[vertex].iter().enumerate() {
                 equations.push(dof);
                 unknowns.push(dof.map_or_else(
                     || {

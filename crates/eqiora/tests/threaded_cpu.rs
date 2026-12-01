@@ -2,6 +2,9 @@
 #[path = "threaded_cpu/complex.rs"]
 mod complex;
 
+#[path = "threaded_cpu/transient_heat.rs"]
+mod transient_heat;
+
 use eqiora_core::ScalarType;
 use std::num::{NonZeroU16, NonZeroUsize};
 

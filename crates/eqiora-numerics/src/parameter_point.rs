@@ -57,7 +57,8 @@ pub(crate) fn canonical_point(
             component,
             imaginary: coordinate.is_imaginary(),
         });
-        values.push(coordinate.read_value(parameter.value())?);
+        let value = kernel.typed_value(id.erase()).unwrap_or(parameter.value());
+        values.push(coordinate.read_value(value)?);
     }
     Ok((design, values))
 }
@@ -125,12 +126,16 @@ impl ParameterPoint {
             values: kernel
                 .nodes()
                 .filter_map(|node| match node {
-                    KernelNode::Parameter(parameter) => Some((
-                        parameter.id(),
-                        replacements
-                            .remove(&parameter.id())
-                            .unwrap_or_else(|| parameter.value().clone()),
-                    )),
+                    KernelNode::Parameter(parameter) => {
+                        let id = parameter.id();
+                        let value = replacements.remove(&id).unwrap_or_else(|| {
+                            kernel
+                                .typed_value(id.erase())
+                                .unwrap_or(parameter.value())
+                                .clone()
+                        });
+                        Some((id, value))
+                    }
                     _ => None,
                 })
                 .collect(),
