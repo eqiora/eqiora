@@ -382,45 +382,36 @@ Eqiora output.
 **What passing shows.** It supports Stage 1 only. It does not show coverage
 of FSI, events or distributed execution.
 
-**Experiment outcome (2026-11-29).** Both Q1 heat models passed the CPU
-and single-NVIDIA-GPU solution, gradient and parameter-recovery checks
-with the same adapter. The CPU batch check also passed. The maintainer
-chose to implement native CPU threading and measure it before Stage 1.
+**Experiment outcome (2026-12-01).** Both Q1 heat models passed the CPU
+and single-GPU temperature, gradient and parameter-recovery checks. Model B
+added zero adapter lines. Batching distinct parameter points also passed
+on CPU. The maintainer chose to test native CPU threading before Stage 1.
 
-At 16×16, native and GPU runs met the same field and gradient error budgets.
-The native program now reads edited parameter values from the current model
-revision. An explicit evaluation confirmed its cached starting field, and
-every timed evaluation returned a different field at the generating point.
-With eight native workers a warm solve and all gradients took 2.90 s for A
-and 4.93 s for B. The GPU took 0.0373 s and 0.0941 s including host copies.
-One worker gave the best native times on this mesh.
+At 128×128, a warm solve with all parameter gradients took 165.1 s for A
+and 284.1 s for B with eight native workers on the same Xeon. JAX on CPU
+with KLU took 7.04 s and 15.93 s. JAX on the RTX 6000 Ada with cuDSS took
+0.123 s and 0.281 s including copies to the host. Every path met the same
+analytic field and sensitivity error limits at both output times. Native
+used fixed-step backward Euler and JAX used adaptive JIDA. In a separate
+16×16 native control, switching from BiCGSTAB to sparse LU under the
+same time integrator gave warm times of 2.115 to 2.441 s for A and 3.663
+to 3.669 s for B. These comparisons do not isolate language overhead.
 
-At 16×16, using first-result times at the generating parameters and warm
-medians gives estimated GPU payback at the third full-field evaluation
-for A and the second for B against eight workers. The optimizer starts
-at the native program's cached default. Using its first evaluation and
-16-step native timings gives estimates of five evaluations for A (fit
-length 11) and three for B (fit length three). B reaches its last
-evaluation in this estimate.
+GPU startup paid back within both 16×16 fits. Counting from setup of
+that mesh with persistent compilation caching disabled, GPU cumulative time
+first fell below eight native workers on evaluation 5 of 11 for A and
+1 of 3 for B. Native needed 64 steps for B to pass parameter refinement.
+Across the whole 4×4, 8×8 and 16×16 process, CPU/KLU finished fastest for
+both models. Workload size changes the backend choice.
 
-Actual times for the complete 4×4, 8×8 and 16×16 fits were 35.63 s on
-eight CPU workers versus 36.72 s on GPU for A, and 79.32 s versus
-43.12 s for B. B needed 64 native time steps to pass refinement. The
-archived GPU fit timings do not resolve the evaluation at which the
-passing fit recovered its startup cost.
-
-One native worker also gave shorter warm times than eight at 32×32 and
-64×64 for both models. Both worker counts met the same accuracy limits
-through 3,969 interior vertices. On the same CPU, JAX with adaptive JIDA
-and KLU took 2.52 s for A and 5.09 s for B at 64×64, versus 37.28 s and
-67.61 s for one native worker. The difference includes the choice of time
-integrator and linear solver. At 16×16, moving the JAX path from CPU/KLU
-to GPU/cuDSS cut warm times by a further factor of 4.1 and 3.6.
-The complete three-mesh JAX/KLU fits took 28.20 s for A and 33.17 s for B
-with the persistent compilation cache disabled.
-The largest mesh timed on GPU is still 16×16. Keep Stage 1 in draft until
-the GPU capacity and startup criteria can be evaluated together.
-[Experiment results and measurements](https://github.com/eqiora/eqiora/pull/1894)
+At 512×512 both models passed on GPU, taking 1.48 s and 3.31 s per warm
+full-field evaluation. The next doubling hit Eqiora's Cartesian mesh
+decoder limit before a GPU solve began. This establishes a supported
+workload size but leaves the card's capacity unmeasured. Keep Stage 1 in
+draft while the speed criterion at the device limit remains open. The
+measurements support retaining the shared diff-soup adapter for this
+experiment and give no performance basis for a full Rust port.
+[Experiment, raw timings and analytic checks](https://github.com/eqiora/eqiora/pull/1894)
 
 ### Stage 1 and later
 
