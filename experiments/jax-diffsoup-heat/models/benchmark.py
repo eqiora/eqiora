@@ -15,7 +15,9 @@ from native import check_program_default, check_receipts, material_defaults, res
 from reference import temperature_and_gradient
 
 
-def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None, reuse_program=True):
+def benchmark(
+    case, cells, steps, repeats, max_errors=None, *, workers=None, reuse_program=True, solver="bicgstab"
+):
     if case not in ("A", "B"):
         raise ValueError("case must be A or B")
     for label, value, minimum in (("cells", cells, 2), ("steps", steps, 2), ("repeats", repeats, 1)):
@@ -28,7 +30,9 @@ def benchmark(case, cells, steps, repeats, max_errors=None, *, workers=None, reu
     initial = {name: 0.7 * value for name, value in target.items()} if reuse_program else None
     times = np.array([0.25, 0.5])
     start = perf_counter()
-    model, plan = resolve_model(case, cells, step_s=times[-1] / steps, parameters=initial, workers=workers)
+    model, plan = resolve_model(
+        case, cells, step_s=times[-1] / steps, parameters=initial, workers=workers, solver=solver
+    )
     execution = plan.execution
     requested_workers = 1 if workers is None else workers
     provider = "eqiora.rayon" if requested_workers > 1 else "eqiora.host.serial"
@@ -144,12 +148,14 @@ if __name__ == "__main__":
     parser.add_argument("--max-errors", type=float, nargs="+",
                         help="absolute budgets for temperature, conductivity, then slope (B)")
     parser.add_argument("--workers", type=int, help="number of workers for the native linear solves")
+    parser.add_argument("--solver", choices=("bicgstab", "sparse-lu"), default="bicgstab",
+                        help="reference BiCGSTAB or serial faer sparse LU")
     parser.add_argument("--recompile-each-call", dest="reuse_program", action="store_false",
                         help="measure the cost of building a new program at each evaluation")
     args = parser.parse_args()
     try:
         report = benchmark(args.case, args.cells, args.steps, args.repeats, args.max_errors,
-                           workers=args.workers, reuse_program=args.reuse_program)
+                           workers=args.workers, reuse_program=args.reuse_program, solver=args.solver)
     except ValueError as error:
         parser.error(str(error))
     print(json.dumps(report, allow_nan=False))

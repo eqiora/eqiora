@@ -19,6 +19,7 @@ def resolve_model(
     parameters: dict[str, float] | None = None,
     *,
     workers: int | None = None,
+    solver: str = "bicgstab",
 ):
     """Return the compiled model and fixed-step plan with the requested linear-solve workers."""
     if workers is not None and (type(workers) is not int or workers < 1):
@@ -41,11 +42,19 @@ def resolve_model(
         model = model.commit(model.preview_value_edit(ref.id, value))
     mesh = eqiora.meshing.generate(eqiora.meshing.resolve(
         geometry, eqiora.meshing.CartesianMesher(cells=(cells, cells))))
+    if solver == "bicgstab":
+        algorithm = eqiora.solve.LinearSolver.BiConjugateGradientStabilized
+        reduction = eqiora.solve.Reduction.Reproducible
+        provider = eqiora.solve.SolverProvider.reference()
+    elif solver == "sparse-lu":
+        algorithm = eqiora.solve.LinearSolver.SparseLu
+        reduction = eqiora.solve.Reduction.Fast
+        provider = eqiora.solve.SolverProvider.faer()
+    else:
+        raise ValueError(f"unknown native heat solver {solver!r}")
     linear = eqiora.solve.Linear(
-        algorithm=eqiora.solve.LinearSolver.BiConjugateGradientStabilized,
+        algorithm=algorithm, reduction=reduction, provider=provider,
         preconditioner=eqiora.solve.Preconditioner.Identity,
-        reduction=eqiora.solve.Reduction.Reproducible,
-        provider=eqiora.solve.SolverProvider.reference(),
         relative_tolerance=1e-12, absolute_tolerance=1e-14, maximum_iterations=1000,
         **({"workers": workers} if workers is not None else {}),
     )

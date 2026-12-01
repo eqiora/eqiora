@@ -49,6 +49,10 @@ run the following command.
 taskset -c 0-7 python models/benchmark.py B --cells 16 --steps 16 --workers 8 --repeats 3
 ```
 
+Use `--solver sparse-lu --workers 1` to time the native faer direct solver
+with the same backward-Euler steps, observations and analytic error budgets.
+The default solver is reference BiCGSTAB.
+
 The JSON gives one maximum nodal error per quantity at
 each of 0.25 and 0.5 s, over the interior Q1 vertices used by the JAX check.
 Setup includes model compilation, mesh generation, plan resolution, initial
