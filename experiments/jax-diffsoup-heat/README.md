@@ -235,8 +235,28 @@ worker, the native times were about 13–17 times the JAX/KLU warm times. At
 to GPU/cuDSS reduced warm time by a further factor of 4.11 for A and
 3.57 for B. The CPU/KLU first results took 9.05 and 11.60 s. Applying the
 same first-result-plus-warm-median estimate as above, GPU/cuDSS overtakes
-CPU/KLU on full-field calls 24 and 11, respectively. The GPU capacity
-criterion still needs measurements beyond 16×16.
+CPU/KLU on full-field calls 24 and 11, respectively. The GPU refinement below measures larger grids.
+
+### Single-GPU refinement through 512×512
+
+All field and gradient errors passed the analytic budgets at both output
+times. The following medians include the host copies, after one cold call
+per fresh process. The first-result times include mesh setup and compilation.
+
+| Cells per axis | Model A warm (s) | Model B warm (s) | Model A first result (s) | Model B first result (s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 32 | 0.04144 | 0.09267 | 11.66 | 15.32 |
+| 64 | 0.06841 | 0.1419 | 12.81 | 15.28 |
+| 128 | 0.123 | 0.2805 | 20.15 | 22.03 |
+| 256 | 0.363 | 0.8035 | 51.39 | 50.98 |
+| 512 | 1.483 | 3.308 | 168.7 | 170.8 |
+
+At 512×512 both runs returned the fields at 261,121 interior vertices.
+Peak sampled device use was 4,746 MiB for each. On the next doubling the
+Cartesian mesher rejected the 1,050,625 vertices at its 1,000,000-vertex
+decoder limit (EQ0901), before the GPU solve. The largest supported grid
+in this doubling series is 512×512. The GPU's hardware capacity remains
+unmeasured. [Samples, settings, memory and stop reason](gpu-scaling-measurements.json)
 
 ![Median and range of three CPU heat solve and gradient timings for JAX/KLU and one or eight native workers.](native-cpu-scaling.png)
 
@@ -245,46 +265,63 @@ criterion still needs measurements beyond 16×16.
 · [Original 32×32 rebuild control](native-32-measurements.json)
 · [Reproduce the native timing](models/README.md#native-cpu-timing)
 
+### Native linear solver control
+
+At 16×16, one native worker ran the same 16 backward-Euler steps with two
+available linear solvers. Each run used the same model, starting parameter
+values, output times and analytic error limits. The reference BiCGSTAB
+solver used reproducible reductions. The faer sparse LU solver used its
+supported fast policy. Both solved the temperature and all sensitivities
+within the limits.
+
+| Model | BiCGSTAB warm median (s) | faer sparse LU warm median (s) |
+| --- | ---: | ---: |
+| A | 2.115 | 2.441 |
+| B | 3.663 | 3.669 |
+
+Switching the native linear solver alone gave similar times for B and a
+higher median for A in this run. The JAX/KLU times also include a different
+integrator, assembly and sensitivity implementation. This control cannot
+isolate their individual costs.
+[Paired samples, errors and solver selections](native-solver-16-measurements.json)
+
 ### Parameter estimation time
 
-The first optimizer point is the native program's cached starting point.
-For the 16×16 fit with eight workers and 16 time steps, reaching the first
-residual and Jacobian from setup took 2.98 s for A and 5.37 s for B.
-Using these first times, the GPU's transfer-inclusive first times at the
-generating point and the measured warm medians, estimated GPU break-even is
-five evaluations for A (11 in its fit) and three for B (three in its fit).
-A is close to the four/five boundary. The estimate treats each subsequent
-point as one warm full-field solve and gradient evaluation. The actual
-optimizer uses two center observations at changing parameters. The 16-step
-B fit failed the refinement test. The archived GPU fits have only total
-process times and evaluation counts, so they do not establish which
-evaluation recovered startup cost in a passing fit. New fits report
-cumulative seconds from setup through each residual and Jacobian. In a
-repeat of the passing eight-worker B fit, the three evaluations at 16×16
-finished at 19.57, 38.68 and 58.11 s.
+Each optimizer evaluation returns the two center observations and their
+Jacobian at a new parameter point. The table shows cumulative time since
+setup of the 16×16 fit, within a process that had already fit 4×4 and 8×8.
+The GPU process started with persistent compilation caching disabled.
+Each backend used the time integration settings that passed parameter
+recovery on all three meshes. The first native point was its cached start.
 
-The following wall times cover a whole Python process fitting 4×4, 8×8 and
-16×16 in sequence. All fits used the same 70% start, optimizer, analytic
-observations and recovery criteria. Each entry is one run on the shared host.
-The GPU fits ran with a persistent JAX compilation cache enabled after the
-solution checks. The separate full-field GPU benchmark disabled that cache.
-The CPU/KLU fits used the current fit command, which disables the disk
-cache and reports the solver device for each mesh. Compiled code can
-still be reused within the process at the same mesh size.
+| Model | First GPU evaluation ahead of 8 native workers | Cumulative GPU / native time there (s) | Final GPU / native evaluation time, cumulative (s) |
+| --- | ---: | ---: | ---: |
+| A, 11 evaluations | 5 | 11.62 / 14.28 | 11.83 / 31.40 |
+| B, 3 evaluations | 1 | 14.62 / 19.57 | 14.79 / 58.11 |
 
-| Complete three-mesh fit | Native, 1 worker (s) | Native, 8 workers (s) | JAX/KLU on CPU (s) | JAX/cuDSS on GPU (s) |
+For A the fourth evaluation still favored native, 11.44 s against 11.58 s
+on GPU. For B the passing native fit used 64 time steps. The 16-step
+setting used in full-field timings failed B's refinement check for the
+slope. A passed with 16 steps. At 16×16 the native estimates were
+0.996559 for A and (0.995091, 0.500744) for B. GPU estimates were 0.996556
+and (0.996087, 0.499420). All of these fits reduced every parameter error
+on both refinements.
+
+The following times include process startup and all three meshes. The
+new GPU process wall times were observed at one-second intervals. Times
+are single runs on a shared host.
+
+| Complete three-mesh fit | Native, 1 worker (s) | Native, 8 workers (s) | JAX/KLU on CPU (s) | JAX/cuDSS on GPU, disk cache off (s) |
 | --- | ---: | ---: | ---: | ---: |
-| A, conductivity | 30.68 | 35.63 | 28.20 | 36.72 |
-| B, conductivity and slope | 70.11 | 79.32 | 33.17 | 43.12 |
+| A, conductivity | 30.68 | 35.63 | 28.20 | 65.03 |
+| B, conductivity and slope | 70.11 | 79.32 | 33.17 | 47.02 |
 
-A passed with 16 native time steps, recovering 0.996559 for conductivity.
-With 16 steps B's slope error grew from 0.00285 to 0.00468 between the last
-two meshes. With 64 steps both B parameter errors fell on every refinement,
-and the final estimates were (0.995091, 0.500744). The B wall-time row uses
-64 native steps. The adaptive CPU and GPU fits also passed refinement,
-with 11 evaluations for A and three for B on the finest mesh. The CPU/KLU
-run had the lowest whole-process time for both models on this shared host.
-[Native and GPU fits](native-program-measurements.json) · [CPU/KLU fits](jax-cpu-measurements.json)
+CPU/KLU completed both whole fits fastest in these runs. Earlier GPU fits
+with disk caching enabled took 36.72 s and 43.12 s. Their logs contain
+whole-process times only.
+[GPU evaluation traces](gpu-scaling-measurements.json) ·
+[Native traces and earlier GPU fits](native-program-measurements.json) ·
+[CPU/KLU fits](jax-cpu-measurements.json)
 
 ## Adapter size and upstream API
 
