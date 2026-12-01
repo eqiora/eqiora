@@ -1,0 +1,412 @@
+{
+  "benchmark_commit": "c994909389b3255d72e7307aa8c09df3f5978090",
+  "native_export_source_commit": "21c903bbfd35a2e3913aeecd79a1c15e8bd84078",
+  "wheel_sha256": "8e9e6e0889b38e4569c3551cd29739669f7863c7a1fa84bf590db5fac12284c8",
+  "extension_sha256": "13a659f13293b8b60c730f22a8a4c70c04d1cab9f593b91ef3bca26a546bd1fb",
+  "host": "nvidia7",
+  "cpu": "Intel Xeon Gold 6346",
+  "paired_native_solvers": [
+    {
+      "case": "A",
+      "cells_per_axis": 16,
+      "free_vertices": 225,
+      "parameters": {
+        "conductivity": 1.0
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          5.767282254964812e-05,
+          0.00010600989554632179
+        ],
+        "conductivity": [
+          4.881716849407941e-05,
+          9.625394149336691e-05
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.0003125,
+        "conductivity": 0.000625
+      },
+      "within_error_limits": true,
+      "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
+      "plan_identity": "094c99c38d4c08e236509bcacce3a646f387f08374608a06216f38ad01a963c4",
+      "max_temperature_change_from_cached_default_K": 0.00940389933981578,
+      "program_reused": true,
+      "program_defaults": {
+        "conductivity": 0.7
+      },
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "execution_provider": "eqiora.host.serial",
+      "placement": "host-serial",
+      "requested_workers": 1,
+      "plan_workers": 1,
+      "primal_adapters": [
+        "eqiora.host.serial"
+      ],
+      "jvp_adapters": [
+        "eqiora.host.serial"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        },
+        "conductivity": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "bicgstab",
+      "solver_backend": "eqiora.reference",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "reproducible",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 2.1999553409405053,
+      "cold_s": 2.1114803380332887,
+      "warm_s": [
+        2.1243420500541106,
+        2.1150127820437774,
+        2.113071877975017
+      ],
+      "time_to_first_result_s": 4.311435678973794,
+      "warm_median_s": 2.1150127820437774,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 55582720
+    },
+    {
+      "case": "A",
+      "cells_per_axis": 16,
+      "free_vertices": 225,
+      "parameters": {
+        "conductivity": 1.0
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          5.767380747556672e-05,
+          0.00010601089729789237
+        ],
+        "conductivity": [
+          4.881623615084901e-05,
+          9.625294192069922e-05
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.0003125,
+        "conductivity": 0.000625
+      },
+      "within_error_limits": true,
+      "model_digest": "7006415d8b7957c1fb6b824906caf0719b8820979bd351748859c21741cde7c6",
+      "plan_identity": "35f925929f6f3bd57cac04100002f69f5aa3b8ef1ea851ea59ed906ef32e5798",
+      "max_temperature_change_from_cached_default_K": 0.009403896340359097,
+      "program_reused": true,
+      "program_defaults": {
+        "conductivity": 0.7
+      },
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "execution_provider": "eqiora.host.serial",
+      "placement": "host-serial",
+      "requested_workers": 1,
+      "plan_workers": 1,
+      "primal_adapters": [
+        "eqiora.host.serial"
+      ],
+      "jvp_adapters": [
+        "eqiora.host.serial"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        },
+        "conductivity": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "sparse-lu",
+      "solver_backend": "eqiora.faer",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "fast",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 2.2031662170775235,
+      "cold_s": 2.368493802030571,
+      "warm_s": [
+        2.4953866889700294,
+        2.440790756023489,
+        2.1557455740403384
+      ],
+      "time_to_first_result_s": 4.571660019108094,
+      "warm_median_s": 2.440790756023489,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 55111680
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 16,
+      "free_vertices": 225,
+      "parameters": {
+        "conductivity": 1.0,
+        "slope": 0.5
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          0.00010481919201765777,
+          0.00017346407088325577
+        ],
+        "conductivity": [
+          1.8915802194357373e-05,
+          6.221682832951644e-05
+        ],
+        "slope": [
+          8.033714755341197e-05,
+          0.00011918288378584378
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.000390625,
+        "conductivity": 0.000625,
+        "slope": 0.0003125
+      },
+      "within_error_limits": true,
+      "model_digest": "ea4c977e0b2d47e11abd017c8b471d1f8fb7f6aa1a07862fa541c0dbccfffb9a",
+      "plan_identity": "6702c8a6e97e3cc9d864c7bd9e062013cca64dc355f30d62ce2511e10ba34701",
+      "max_temperature_change_from_cached_default_K": 0.01175502684412777,
+      "program_reused": true,
+      "program_defaults": {
+        "conductivity": 0.7,
+        "slope": 0.35
+      },
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "execution_provider": "eqiora.host.serial",
+      "placement": "host-serial",
+      "requested_workers": 1,
+      "plan_workers": 1,
+      "primal_adapters": [
+        "eqiora.host.serial"
+      ],
+      "jvp_adapters": [
+        "eqiora.host.serial"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        },
+        "conductivity": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        },
+        "slope": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "bicgstab",
+      "solver_backend": "eqiora.reference",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "reproducible",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 4.026573232025839,
+      "cold_s": 3.6490586010040715,
+      "warm_s": [
+        3.6625526379793882,
+        3.6591599319363013,
+        3.680811704020016
+      ],
+      "time_to_first_result_s": 7.675631833029911,
+      "warm_median_s": 3.6625526379793882,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 55980032
+    },
+    {
+      "case": "B",
+      "cells_per_axis": 16,
+      "free_vertices": 225,
+      "parameters": {
+        "conductivity": 1.0,
+        "slope": 0.5
+      },
+      "times_s": [
+        0.25,
+        0.5
+      ],
+      "max_abs_error_by_time": {
+        "temperature": [
+          0.00010481922322469472,
+          0.00017346410527352418
+        ],
+        "conductivity": [
+          1.891657535740658e-05,
+          6.221710535757666e-05
+        ],
+        "slope": [
+          8.03371068683386e-05,
+          0.00011918284276204137
+        ]
+      },
+      "max_abs_error_limits": {
+        "temperature": 0.000390625,
+        "conductivity": 0.000625,
+        "slope": 0.0003125
+      },
+      "within_error_limits": true,
+      "model_digest": "ea4c977e0b2d47e11abd017c8b471d1f8fb7f6aa1a07862fa541c0dbccfffb9a",
+      "plan_identity": "1c048e7e38874046bf585f68f35051ff14d844b0e37762132e06d219b82c9273",
+      "max_temperature_change_from_cached_default_K": 0.01175502689801533,
+      "program_reused": true,
+      "program_defaults": {
+        "conductivity": 0.7,
+        "slope": 0.35
+      },
+      "eqiora_version": "0.1.5",
+      "host": "nvidia7",
+      "affinity_cpu_count": 8,
+      "allowed_host_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "execution_provider": "eqiora.host.serial",
+      "placement": "host-serial",
+      "requested_workers": 1,
+      "plan_workers": 1,
+      "primal_adapters": [
+        "eqiora.host.serial"
+      ],
+      "jvp_adapters": [
+        "eqiora.host.serial"
+      ],
+      "linear_solve_receipts": {
+        "forward": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        },
+        "conductivity": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        },
+        "slope": {
+          "adapter": "eqiora.host.serial",
+          "workers": 1,
+          "verification_adapter": "eqiora.host.serial",
+          "verification_workers": 1
+        }
+      },
+      "precision": "f64",
+      "temporal": "backward_euler",
+      "steps": 16,
+      "step_s": 0.03125,
+      "solver": "sparse-lu",
+      "solver_backend": "eqiora.faer",
+      "solver_version": "0.1.5",
+      "preconditioner": "identity",
+      "reduction": "fast",
+      "rtol": 1e-12,
+      "atol": 1e-14,
+      "max_iterations": 1000,
+      "setup_s": 4.310652591986582,
+      "cold_s": 3.67183151608333,
+      "warm_s": [
+        3.663143738056533,
+        3.6736775040626526,
+        3.6690930299228057
+      ],
+      "time_to_first_result_s": 7.982484108069912,
+      "warm_median_s": 3.6690930299228057,
+      "device_transfer_bytes": 0,
+      "peak_host_rss_bytes": 56074240
+    }
+  ]
+}
