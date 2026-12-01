@@ -244,8 +244,15 @@ What is checked across the two paths:
   platforms, choosing the JAX path returns a typed diagnostic that names the
   limit.
 - Stage 1 checks that the extra installs next to the JAX that Colab ships.
-- diff-soup's optional gmsh extra (GPL) is not used. The GCC runtime libraries
-  bundled in its wheel are reviewed before acceptance.
+- All four published diff-soup 1.2.0 wheels include KLU and BTF as shared
+  libraries under LGPL-2.1-or-later. The AArch64 wheels bundle the GCC OpenMP
+  runtime. The x86-64 wheels also bundle the GCC support and Fortran runtimes
+  and LGPL-licensed quadmath. The wheels include the GCC Runtime Library
+  Exception and the component licences. This inventory covers Python 3.12
+  and 3.13. The packaging review for Stage 1 also covers its selected CUDA
+  dependencies. The experiment uses neither upstream extra that installs
+  gmsh (`mesh` and `dev`). [Release files](https://pypi.org/project/diff-soup/1.2.0/#files)
+  · [Third-party notices](https://github.com/stmorgenstern/diff-soup/blob/5aad1de42edf269de0c784c2071e2e2b1456606d/THIRD_PARTY_NOTICES.md#suitesparse-klu-and-btf-lgpl-21-or-later-amd-colamd-and-suitesparse_config-bsd-3-clause)
 
 ### Existing backends
 
