@@ -42,6 +42,9 @@ both Parameters. Multiple positions at only one time give proportional rows.
 
 Use a release build of the experiment checkout for performance comparisons.
 Run each case and mesh in a fresh process from the experiment directory.
+The default linear solve allows 1,000 iterations. Use `--max-iterations`
+to measure a larger iteration allowance at the same residual tolerances.
+The JSON records the setting from the resolved Plan.
 For example, to reproduce the CPU affinity of the 16 × 16 GPU comparison on Linux,
 run the following command.
 

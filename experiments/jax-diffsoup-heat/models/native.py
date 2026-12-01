@@ -4,6 +4,9 @@ from pathlib import Path
 import eqiora
 
 
+DEFAULT_MAX_ITERATIONS = 1000
+
+
 def material_defaults(case):
     """Material bindings used to generate the manufactured observations."""
     parameters = {"conductivity": 1.0}
@@ -20,6 +23,7 @@ def resolve_model(
     *,
     workers: int | None = None,
     solver: str = "bicgstab",
+    max_iterations: int = DEFAULT_MAX_ITERATIONS,
 ):
     """Return the compiled model and fixed-step plan with the requested linear-solve workers."""
     if workers is not None and (type(workers) is not int or workers < 1):
@@ -55,7 +59,7 @@ def resolve_model(
     linear = eqiora.solve.Linear(
         algorithm=algorithm, reduction=reduction, provider=provider,
         preconditioner=eqiora.solve.Preconditioner.Identity,
-        relative_tolerance=1e-12, absolute_tolerance=1e-14, maximum_iterations=1000,
+        relative_tolerance=1e-12, absolute_tolerance=1e-14, maximum_iterations=max_iterations,
         **({"workers": workers} if workers is not None else {}),
     )
     plan = eqiora.resolve(model, mesh=mesh, spatial=eqiora.fem.Q1(), solve=linear,
