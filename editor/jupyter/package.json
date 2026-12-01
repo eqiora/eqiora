@@ -34,7 +34,7 @@
     "@jupyterlab/builder": "4.5.11",
     "@playwright/test": "1.64.1",
     "typescript": "7.0.2",
-    "vite": "8.3.6"
+    "vite": "8.4.0"
   },
   "license": "Apache-2.0",
   "packageManager": "npm@11.16.0",
