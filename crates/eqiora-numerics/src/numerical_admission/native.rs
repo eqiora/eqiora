@@ -408,12 +408,18 @@ impl RecognizedNativeAdmission {
         validate_resources(&spatial, &self.resources)?;
         let operator_properties =
             self.operator_properties(&spatial, &system_scaling, nonlinear, temporal.as_ref())?;
+        let discretizations = self.discretizations(&spatial)?;
         require_policy_compatibility(
             operator_properties,
             &linear,
             self.numerical_scalar_domain(&spatial, &system_scaling, nonlinear, temporal.as_ref())?,
+            self.supports_threaded_transient_q1(
+                &spatial,
+                &discretizations,
+                temporal.as_ref(),
+                nonlinear,
+            ),
         )?;
-        let discretizations = self.discretizations(&spatial)?;
         if matches!(spatial, NativeSpatialPolicy::FiniteElement(_)) {
             match &self.recognized {
                 RecognizedNativeModel::Spatial(equations) => equations.validate_discretizations(

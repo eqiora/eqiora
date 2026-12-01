@@ -71,17 +71,23 @@ enum NativeWorkerOutcome {
 
 pub(crate) fn resolved_linear_backend(
     provider: SolverProvider,
-) -> Result<&'static dyn LinearSolverBackend, Vec<Diagnostic>> {
+) -> Result<Arc<dyn LinearSolverBackend + Send + Sync>, Vec<Diagnostic>> {
     let _setup = setup_phase("backend_resolution").entered();
+    serial_solver(provider).map_err(|diagnostic| vec![diagnostic])
+}
+
+pub(crate) fn serial_solver(
+    provider: SolverProvider,
+) -> Result<Arc<dyn LinearSolverBackend + Send + Sync>, Diagnostic> {
     if provider == FAER_SOLVER_PROVIDER {
-        Ok(&FaerLinearSolver)
+        Ok(Arc::new(FaerLinearSolver))
     } else if provider == REFERENCE_SOLVER_PROVIDER {
-        Ok(&REFERENCE_LINEAR_SOLVER)
+        Ok(Arc::new(REFERENCE_LINEAR_SOLVER))
     } else {
-        Err(vec![Diagnostic::error(
+        Err(Diagnostic::error(
             codes::INVALID_REALIZATION,
             "execution rejected a solver provider outside the resolved common Plan",
-        )])
+        ))
     }
 }
 
@@ -94,7 +100,7 @@ fn execute_job(
     match job {
         NativeRunJob::Eigen(plan) => {
             let backend = resolved_linear_backend(plan.solver_provider())?;
-            let result = plan.run_result(backend).map_err(|d| vec![d])?;
+            let result = plan.run_result(backend.as_ref()).map_err(|d| vec![d])?;
             Ok(NativeWorkerOutcome::Completed(NativeRunOutput::Result(
                 Box::new(result),
                 None,
@@ -105,7 +111,7 @@ fn execute_job(
             let backend = resolved_linear_backend(plan.solver_provider())?;
             let _solve = solve_phase(1).entered();
             let result = plan
-                .run_result(&state, backend)
+                .run_result(&state, backend.as_ref())
                 .and_then(|result| result.with_elapsed_seconds(started.elapsed().as_secs_f64()))
                 .map_err(|d| vec![d])?;
             Ok(NativeWorkerOutcome::Completed(NativeRunOutput::Result(
@@ -118,7 +124,7 @@ fn execute_job(
             let backend = resolved_linear_backend(plan.solver_provider())?;
             let _solve = solve_phase(1).entered();
             let result = plan
-                .run_result(initial.as_ref(), backend)
+                .run_result(initial.as_ref(), backend.as_ref())
                 .and_then(|result| result.with_elapsed_seconds(started.elapsed().as_secs_f64()))
                 .map_err(|diagnostic| vec![diagnostic])?;
             Ok(NativeWorkerOutcome::Completed(NativeRunOutput::Result(
@@ -131,7 +137,7 @@ fn execute_job(
             let backend = resolved_linear_backend(plan.solver_provider())?;
             let _solve = solve_phase(1).entered();
             let result = plan
-                .run_result(backend)
+                .run_result(backend.as_ref())
                 .map_err(|diagnostic| vec![diagnostic])?;
             let result = result
                 .with_elapsed_seconds(started.elapsed().as_secs_f64())
@@ -143,12 +149,19 @@ fn execute_job(
         }
         NativeRunJob::Transient(request) => {
             let started = Instant::now();
-            let backend = resolved_linear_backend(
-                request
-                    .plan()
+            let backend = {
+                let _setup = setup_phase("backend_resolution").entered();
+                let plan = request.plan();
+                let solver = plan
                     .linear_solver_provider()
-                    .expect("transient linear solver"),
-            )?;
+                    .expect("spatial transient Run owns a linear solver");
+                let (execution, workers) = plan
+                    .linear_execution_provider()
+                    .expect("spatial transient Run owns a linear execution policy");
+                crate::common_plan::execution_backend(solver, execution, workers)
+                    .map_err(|diagnostic| vec![diagnostic])?
+            };
+            let backend = backend.as_ref();
             let _solve = solve_phase(1).entered();
             if request.plan().ode_temporal().is_some() {
                 let trajectory = request
@@ -346,8 +359,8 @@ fn execute_job(
                             .linear_solver_provider()
                             .map(resolved_linear_backend)
                             .transpose()?
-                            .unwrap_or(&FaerLinearSolver);
-                        request.run(backend, |problem, plan| {
+                            .unwrap_or_else(|| Arc::new(FaerLinearSolver));
+                        request.run(backend.as_ref(), |problem, plan| {
                             DiffsolTimeBackend::new().solve(problem, plan)
                         })
                     }

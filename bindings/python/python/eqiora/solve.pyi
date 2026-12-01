@@ -223,7 +223,10 @@ class Linear:
 
     Give an ``objective`` with an optional explicit ``preconditioner``, or give all of
     ``algorithm``, ``preconditioner``, ``reduction``, and ``provider``. Partial
-    or mixed settings are rejected before resolution.
+    or mixed settings are rejected before resolution. For a real scalar field
+    on a fixed 2D Cartesian Q1 mesh with backward Euler, pass, for example,
+    ``workers=4`` with a reproducible reference solver to thread its linear
+    solves. The default is one serial worker. Element assembly runs serially.
 
     Authority: ``crates/eqiora-python/src/common_plan/policy.rs::PyLinear``.
     """
@@ -239,6 +242,7 @@ class Linear:
         reduction: Reduction | None = None,
         provider: SolverProvider | None = None,
         cost: SolverCost | None = None,
+        workers: int = 1,
     ) -> Self: ...
     @property
     def relative_tolerance(self) -> float: ...
@@ -258,6 +262,8 @@ class Linear:
     def provider(self) -> SolverProvider | None: ...
     @property
     def cost(self) -> SolverCost | None: ...
+    @property
+    def workers(self) -> int: ...
 
     def __eq__(self, other: object, /) -> bool: ...
     def __hash__(self) -> int: ...

@@ -130,6 +130,24 @@ impl From<ExecutionProvider> for WireLinearProvider {
 }
 
 impl WireLinearControls {
+    pub(super) fn execution_request(
+        &self,
+        available: &[ExecutionProvider],
+    ) -> Result<(ExecutionProvider, NonZeroUsize), Diagnostic> {
+        let provider = available
+            .iter()
+            .copied()
+            .find(|&p| self.execution == WireLinearProvider::from(p))
+            .ok_or_else(|| {
+                invalid("persisted execution provider release or library inventory is unavailable")
+            })?;
+        let workers = nonzero(self.workers, "execution workers")?;
+        if provider == SERIAL_EXECUTION_PROVIDER && workers != NonZeroUsize::MIN {
+            return Err(invalid("serial execution requires one worker"));
+        }
+        Ok((provider, workers))
+    }
+
     pub(super) fn to_native(
         &self,
         backend: &dyn LinearSolverBackend,
@@ -188,17 +206,11 @@ impl WireLinearControls {
                 CommonLinearRequest::exact(plan, provider)
             }
         }?;
-        let execution = if self.execution == WireLinearProvider::from(SERIAL_EXECUTION_PROVIDER) {
-            SERIAL_EXECUTION_PROVIDER
-        } else if self.execution == WireLinearProvider::from(backend.default_execution_provider()) {
-            backend.default_execution_provider()
-        } else {
-            return Err(invalid(
-                "persisted execution provider release or library inventory is unavailable",
-            ));
-        };
-        let request =
-            request.with_execution(execution, nonzero(self.workers, "execution workers")?);
+        let (execution, workers) = self.execution_request(&[
+            SERIAL_EXECUTION_PROVIDER,
+            backend.default_execution_provider(),
+        ])?;
+        let request = request.with_execution(execution, workers);
         match &self.cost {
             Some(cost) => Ok(request.with_cost(cost.to_native()?)),
             None => Ok(request),

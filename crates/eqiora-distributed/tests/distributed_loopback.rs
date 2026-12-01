@@ -138,6 +138,8 @@ fn invalid_partition_and_sparse_structure_fail_closed() {
         )
         .is_err()
     );
+    let oversized = GlobalVectorSpace::new(NonZeroUsize::MAX, ScalarType::F64);
+    assert!(Partition::balanced_contiguous(oversized, NonZeroUsize::MIN).is_err());
     let partition = Partition::balanced_contiguous(space, NonZeroUsize::new(2).unwrap()).unwrap();
     assert!(DistributedCsr::from_global_csr(partition, &[0, 1], &[0], &[1.0]).is_err());
 }

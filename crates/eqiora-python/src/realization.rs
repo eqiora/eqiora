@@ -40,6 +40,10 @@ pub(crate) struct PyLinearSolveSummary {
     backend: String,
     adapter: String,
     verification_adapter: String,
+    #[pyo3(get)]
+    workers: Option<usize>,
+    #[pyo3(get)]
+    verification_workers: Option<usize>,
     orientation: String,
     algorithm: String,
     preconditioner: crate::common_plan::solver_request::PyPreconditioner,
@@ -57,7 +61,14 @@ pub(crate) struct PyLinearSolveSummary {
 
 impl PyLinearSolveSummary {
     pub(crate) fn from_evidence(report: &eqiora_numerics::CommonSolveEvidence) -> Self {
+        let host_workers = |phase: &eqiora_numerics::CommonExecutionEvidence| match phase.topology()
+        {
+            eqiora_numerics::CommonExecutionTopology::Host { workers } => Some(workers),
+            _ => None,
+        };
         Self {
+            workers: host_workers(report.execution()),
+            verification_workers: host_workers(report.verification()),
             backend: report.solver().id().to_owned(),
             adapter: report.execution().adapter().to_owned(),
             verification_adapter: report.verification().adapter().to_owned(),

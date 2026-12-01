@@ -117,7 +117,7 @@ impl Partition {
     ///
     /// # Errors
     /// Returns `EQ0807` when more partitions than global entries are
-    /// requested.
+    /// requested or the ownership map cannot be allocated.
     pub fn balanced_contiguous(
         space: GlobalVectorSpace,
         count: NonZeroUsize,
@@ -129,20 +129,15 @@ impl Partition {
             )));
         }
         let dimension = space.dimension.get();
-        let base = dimension / count.get();
-        let longer_partitions = dimension % count.get();
-        let longer_extent = (base + 1) * longer_partitions;
+        let base = dimension / count;
+        let longer_partitions = dimension % count;
         let mut owners = Vec::new();
         owners
             .try_reserve_exact(dimension)
             .map_err(|_| invalid_realization("could not reserve balanced partition owner map"))?;
-        for global in 0..dimension {
-            let owner = if global < longer_extent {
-                global / (base + 1)
-            } else {
-                longer_partitions + (global - longer_extent) / base
-            };
-            owners.push(PartitionId(owner));
+        for partition in 0..count.get() {
+            let length = base + usize::from(partition < longer_partitions);
+            owners.extend(std::iter::repeat_n(PartitionId(partition), length));
         }
         Self::new(space, count, owners)
     }

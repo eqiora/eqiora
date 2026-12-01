@@ -355,7 +355,7 @@ fn assert_forged_owner_map_fails_collectively(
         let owners = exact
             .owners()
             .iter()
-            .map(|owner| PartitionId::new((owner.index() + 1) % exact.count().get()))
+            .map(|owner| PartitionId::new((owner.index() + 1) % exact.count()))
             .collect();
         Partition::new(exact.space(), exact.count(), owners)
             .expect("owner-label rotation preserves one nonempty owner set per partition")

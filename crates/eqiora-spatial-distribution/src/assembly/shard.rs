@@ -600,7 +600,7 @@ pub fn reconstruct_distributed_assembly(
     grouped
         .try_reserve_exact(plan.target_count())
         .map_err(|_| invalid("could not reserve distributed shard groups"))?;
-    for target_index in 0..plan.target_count() {
+    for (target_index, target_ownership) in ownership.targets.iter().enumerate() {
         let target = plan
             .target_id(target_index)
             .ok_or_else(|| invalid("assembly target disappeared during reconstruction"))?;
@@ -613,11 +613,7 @@ pub fn reconstruct_distributed_assembly(
                     "distributed shard inventory is missing, duplicate, or misaddressed",
                 ));
             }
-            validate_shard_against_ownership(
-                shard,
-                route_plan.identity,
-                &ownership.targets[target_index],
-            )?;
+            validate_shard_against_ownership(shard, route_plan.identity, target_ownership)?;
         }
         grouped.push(group.to_vec());
     }

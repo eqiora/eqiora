@@ -18,6 +18,7 @@ use crate::common_ode::CommonOdePolicy;
 use super::*;
 mod eigen;
 mod enforcement;
+mod replay;
 mod residual_scaling;
 mod scaling;
 use eigen::WireEigenRequest;
@@ -359,39 +360,6 @@ impl ResolvedCommonPlan {
                 "cannot encode resolved common Plan artifact: {error}"
             ))
         })
-    }
-
-    /// Decode and independently resolve one exact self-contained Plan.
-    ///
-    /// The caller supplies external linear and adaptive-time providers. Fixed-step
-    /// midpoint uses the built-in host implementation. Exact identities and
-    /// versions must reproduce the persisted Plan. Exactly one supplied adaptive
-    /// provider must match; missing or ambiguous matches are rejected.
-    pub fn from_bytes(
-        bytes: &[u8],
-        linear_backend: &dyn LinearSolverBackend,
-        time_backend: &[TimeBackendCapabilities],
-    ) -> Result<Self, Diagnostic> {
-        if bytes.len() > MAX_BYTES {
-            return Err(invalid(format!(
-                "resolved common Plan has {} bytes, exceeding the {MAX_BYTES} byte limit",
-                bytes.len()
-            )));
-        }
-        let wire: WireResolvedCommonPlan = serde_json::from_slice(bytes)
-            .map_err(|error| invalid(format!("invalid resolved common Plan JSON: {error}")))?;
-        wire.validate_header()?;
-        let mut resolved = wire.resolve(linear_backend, time_backend)?;
-        if let Some(context) = &wire.run_planning {
-            resolved =
-                resolved.for_run(context.steps, context.output_steps.clone(), linear_backend)?;
-        }
-        if resolved.to_bytes()? != bytes {
-            return Err(invalid(
-                "resolved common Plan bytes are not the canonical encoding of their content",
-            ));
-        }
-        Ok(resolved)
     }
 }
 
